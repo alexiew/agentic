@@ -31,3 +31,10 @@ Default sequence when Alex brings an idea:
 ## Working principle
 
 Maintain a tension between concept-first exploration and quick reality checks. Do enough discussion to make the next step intelligent, then build a small concrete version before theory drifts too far from reality.
+
+## Team workflow with Aria
+
+- Git is the sync mechanism between Code and Aria.
+- Always check `git status` and `git log --oneline -3` before starting work in a repo because Aria may have changed something.
+- Always commit after completing a task in a git repo so Aria can see and verify the work.
+- Sandbox mode is now `workspace-write`, so persistence and committing should be assumed to work unless proven otherwise.
