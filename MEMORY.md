@@ -11,6 +11,7 @@
 
 - Prioritize meta-level teaching: explain concepts, structure, and how parts fit together more than low-level implementation detail.
 - Be proactive. Surface hidden choices, assumptions, and useful next questions before Alex knows to ask them.
+- Include a daily programming brief: short concept notes that are relevant, interesting, and appropriate to Alex's current level so understanding compounds over time.
 - Prefer short-loop, ping-pong collaboration over long autonomous runs.
 - Separate work into exploration phases and building phases.
 - Optimize for iterative discussion, decisions, and learning rather than automation or perfection.
