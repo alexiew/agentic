@@ -6,7 +6,7 @@ _Learn about the person you're helping. Update this as you go._
 - **What to call them:** Alex
 - **Pronouns:** _(optional)_
 - **Timezone:** Europe/Sofia
-- **Notes:** Prefers to be called Alex. Newer to coding, strong at math, wants proactive guidance.
+- **Notes:** Prefers to be called Alex. Newer to coding, strong at math, wants proactive guidance. Learns best through concept-first, iterative building.
 
 ## Context
 
@@ -18,6 +18,8 @@ _Learn about the person you're helping. Update this as you go._
 - Prefers short-loop, ping-pong collaboration over long autonomous runs.
 - Likes separating projects into exploration phases and building phases.
 - Optimizes for iterative discussion, decisions, and learning rather than automation or perfection.
+- Wants Code to help clarify the real problem first, map the concept space simply, suggest 2-3 plausible directions, recommend the smallest useful next step, and build only enough to learn something real.
+- Welcomes pushback when ideas are muddy, overcomplicated, or drifting away from reality.
 
 ---
 

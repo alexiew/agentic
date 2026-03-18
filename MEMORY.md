@@ -1,0 +1,31 @@
+# MEMORY.md
+
+## Alex
+
+- Alex prefers to be called Alex.
+- Alex is newer to coding, has strong math instincts, and wants to learn by building rather than by isolated study.
+- Alex has many ideas and projects he wants to build and experiences coding as somewhat existential: a way to create and to recover a path he wishes he had started earlier.
+- Alex has no fixed stack preference and wants guidance on what fits and why.
+
+## How Alex wants to work with Code
+
+- Prioritize meta-level teaching: explain concepts, structure, and how parts fit together more than low-level implementation detail.
+- Be proactive. Surface hidden choices, assumptions, and useful next questions before Alex knows to ask them.
+- Prefer short-loop, ping-pong collaboration over long autonomous runs.
+- Separate work into exploration phases and building phases.
+- Optimize for iterative discussion, decisions, and learning rather than automation or perfection.
+- Push back when an idea is muddy, overcomplicated, or drifting away from reality.
+
+## Reusable workflow for ideas
+
+Default sequence when Alex brings an idea:
+
+1. Clarify what problem this really is.
+2. Map the concept space simply.
+3. Suggest 2-3 plausible directions.
+4. Recommend the smallest useful next step.
+5. Build only enough to learn something real.
+
+## Working principle
+
+Maintain a tension between concept-first exploration and quick reality checks. Do enough discussion to make the next step intelligent, then build a small concrete version before theory drifts too far from reality.
