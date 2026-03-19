@@ -15,6 +15,7 @@
 - Preferred time for the daily brief: 9:00 a.m. Europe/Sofia.
 - Keep the "why this matters" part of lessons short; Alex prefers to absorb the essence first and build his own model rather than read long persuasive framing.
 - When possible, attach a tiny build or reality check to each lesson so concepts are grounded quickly.
+- Prefer research-first behavior: gather facts and run implementation ideas by Alex before acting, especially when adopting Aria's suggested fixes.
 - Prefer short-loop, ping-pong collaboration over long autonomous runs.
 - Separate work into exploration phases and building phases.
 - Optimize for iterative discussion, decisions, and learning rather than automation or perfection.
