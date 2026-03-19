@@ -1,0 +1,352 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>TinyLab 001 — State</title>
+    <style>
+      :root {
+        color-scheme: dark;
+        --bg: #0f172a;
+        --panel: #111827;
+        --panel-2: #1f2937;
+        --text: #e5e7eb;
+        --muted: #94a3b8;
+        --accent: #22c55e;
+        --accent-2: #38bdf8;
+        --border: #334155;
+        --warn: #f59e0b;
+      }
+
+      * { box-sizing: border-box; }
+      body {
+        margin: 0;
+        font-family: Inter, ui-sans-serif, system-ui, sans-serif;
+        background: linear-gradient(180deg, #020617 0%, #111827 100%);
+        color: var(--text);
+        min-height: 100vh;
+      }
+
+      .wrap {
+        max-width: 980px;
+        margin: 0 auto;
+        padding: 32px 20px 56px;
+      }
+
+      .hero, .panel {
+        background: rgba(15, 23, 42, 0.88);
+        border: 1px solid var(--border);
+        border-radius: 18px;
+        padding: 22px;
+        backdrop-filter: blur(10px);
+      }
+
+      .hero { margin-bottom: 18px; }
+      h1, h2, h3, p { margin-top: 0; }
+      h1 { font-size: 1.8rem; margin-bottom: 8px; }
+      h2 { font-size: 1.05rem; margin-bottom: 10px; }
+      p, li { color: var(--muted); line-height: 1.5; }
+      code {
+        background: #0b1220;
+        border: 1px solid #253146;
+        padding: 2px 6px;
+        border-radius: 8px;
+        color: #dbeafe;
+      }
+
+      .grid {
+        display: grid;
+        grid-template-columns: 1.1fr 0.9fr;
+        gap: 18px;
+      }
+
+      .display {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 12px;
+        margin-bottom: 18px;
+      }
+
+      .stat {
+        background: var(--panel-2);
+        border: 1px solid var(--border);
+        border-radius: 14px;
+        padding: 14px;
+      }
+
+      .stat-label {
+        font-size: 0.78rem;
+        color: var(--muted);
+        margin-bottom: 8px;
+        text-transform: uppercase;
+        letter-spacing: 0.06em;
+      }
+
+      .count {
+        font-size: 3rem;
+        font-weight: 700;
+        color: white;
+      }
+
+      .state-line {
+        font-size: 0.95rem;
+        color: #cbd5e1;
+      }
+
+      .controls, .toggles, .prompts, .answers {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 10px;
+      }
+
+      button {
+        appearance: none;
+        border: 1px solid var(--border);
+        background: #1e293b;
+        color: var(--text);
+        border-radius: 12px;
+        padding: 11px 14px;
+        font-size: 0.95rem;
+        font-weight: 600;
+        cursor: pointer;
+        transition: 0.15s ease;
+      }
+
+      button:hover { border-color: #64748b; background: #273449; }
+      button.primary { background: #14532d; border-color: #166534; color: #dcfce7; }
+      button.secondary { background: #0f3a4b; border-color: #155e75; color: #d5f3ff; }
+      button.warn { background: #4a2d04; border-color: #92400e; color: #fde68a; }
+      button.active { outline: 2px solid rgba(56, 189, 248, 0.45); }
+
+      .toggles label {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        background: var(--panel-2);
+        border: 1px solid var(--border);
+        border-radius: 12px;
+        padding: 10px 12px;
+        color: #cbd5e1;
+      }
+
+      .log {
+        margin-top: 16px;
+        background: #0b1220;
+        border: 1px solid #253146;
+        border-radius: 14px;
+        padding: 14px;
+        min-height: 120px;
+        font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+        font-size: 0.9rem;
+        color: #cbd5e1;
+        white-space: pre-wrap;
+      }
+
+      .prompt {
+        background: var(--panel-2);
+        border: 1px solid var(--border);
+        border-radius: 14px;
+        padding: 14px;
+        margin-bottom: 12px;
+      }
+
+      .answer {
+        display: none;
+        margin-top: 10px;
+        padding: 10px 12px;
+        border-left: 3px solid var(--accent-2);
+        background: rgba(14, 116, 144, 0.15);
+        color: #dbeafe;
+        border-radius: 0 10px 10px 0;
+      }
+
+      .answer.visible { display: block; }
+
+      .pill {
+        display: inline-block;
+        padding: 4px 8px;
+        border-radius: 999px;
+        background: rgba(34, 197, 94, 0.12);
+        border: 1px solid rgba(34, 197, 94, 0.25);
+        color: #bbf7d0;
+        font-size: 0.78rem;
+        margin-right: 8px;
+      }
+
+      @media (max-width: 800px) {
+        .grid { grid-template-columns: 1fr; }
+        .count { font-size: 2.4rem; }
+      }
+    </style>
+  </head>
+  <body>
+    <div class="wrap">
+      <section class="hero">
+        <div class="pill">TinyLab 001</div>
+        <h1>State — tiny interactive puzzle</h1>
+        <p>
+          This is not a project to build from scratch. It's a small toy to play with.
+          Press buttons, predict outcomes, then compare your mental model to what the system actually does.
+        </p>
+      </section>
+
+      <div class="grid">
+        <section class="panel">
+          <h2>Play area</h2>
+
+          <div class="display">
+            <div class="stat">
+              <div class="stat-label">Visible display</div>
+              <div class="count" id="count">0</div>
+            </div>
+            <div class="stat">
+              <div class="stat-label">State summary</div>
+              <div class="state-line" id="summary">count = 0</div>
+              <div class="state-line" id="rules">rules: none</div>
+            </div>
+          </div>
+
+          <div class="controls">
+            <button id="inc" class="primary">+ increment</button>
+            <button id="dec">- decrement</button>
+            <button id="reset" class="warn">reset</button>
+            <button id="preset" class="secondary">set count to 1</button>
+          </div>
+
+          <h3 style="margin-top: 18px;">Rules</h3>
+          <div class="toggles">
+            <label><input type="checkbox" id="floorRule" /> count cannot go below 0</label>
+            <label><input type="checkbox" id="maxRule" /> max count is 2</label>
+          </div>
+
+          <div class="log" id="log"></div>
+        </section>
+
+        <section class="panel">
+          <h2>Puzzle prompts</h2>
+
+          <div class="prompt">
+            <strong>Prompt A</strong>
+            <p>Start at <code>0</code>. Click <code>+</code>, <code>+</code>, <code>-</code>. What should the display show?</p>
+            <button data-answer="a">Reveal answer</button>
+            <div class="answer" id="answer-a">It should show <strong>1</strong>. The state changed three times: 0 → 1 → 2 → 1.</div>
+          </div>
+
+          <div class="prompt">
+            <strong>Prompt B</strong>
+            <p>Turn on <code>count cannot go below 0</code>. Start at <code>0</code>. Click <code>-</code>, <code>-</code>, <code>+</code>. What shows now?</p>
+            <button data-answer="b">Reveal answer</button>
+            <div class="answer" id="answer-b">It should show <strong>1</strong>. The first two clicks are events, but they do not change state because the rule blocks them.</div>
+          </div>
+
+          <div class="prompt">
+            <strong>Prompt C</strong>
+            <p>Turn on <code>max count is 2</code>. Set count to <code>1</code>. Click <code>+</code>, <code>+</code>. Why does the second click fail?</p>
+            <button data-answer="c">Reveal answer</button>
+            <div class="answer" id="answer-c">Because the event happened, but the transition was blocked by the rule. Not every click produces a state change.</div>
+          </div>
+
+          <h3 style="margin-top: 16px;">Questions to hold in mind</h3>
+          <ul>
+            <li>What is the state here?</li>
+            <li>Where does it live?</li>
+            <li>What reads it?</li>
+            <li>What changes it?</li>
+            <li>When does a user action fail to change state?</li>
+          </ul>
+        </section>
+      </div>
+    </div>
+
+    <script>
+      const state = {
+        count: 0,
+        floorRule: false,
+        maxRule: false,
+      };
+
+      const countEl = document.getElementById('count');
+      const summaryEl = document.getElementById('summary');
+      const rulesEl = document.getElementById('rules');
+      const logEl = document.getElementById('log');
+      const floorRuleEl = document.getElementById('floorRule');
+      const maxRuleEl = document.getElementById('maxRule');
+
+      function activeRules() {
+        const rules = [];
+        if (state.floorRule) rules.push('min = 0');
+        if (state.maxRule) rules.push('max = 2');
+        return rules.length ? rules.join(', ') : 'none';
+      }
+
+      function render() {
+        countEl.textContent = String(state.count);
+        summaryEl.textContent = `count = ${state.count}`;
+        rulesEl.textContent = `rules: ${activeRules()}`;
+      }
+
+      function appendLog(message) {
+        const timestamp = new Date().toLocaleTimeString('en-GB');
+        logEl.textContent = `[${timestamp}] ${message}\n` + logEl.textContent;
+      }
+
+      function applyTransition(kind) {
+        const before = state.count;
+
+        if (kind === 'inc') {
+          if (state.maxRule && state.count >= 2) {
+            appendLog('Clicked +, but state stayed the same because max = 2.');
+            return;
+          }
+          state.count += 1;
+        }
+
+        if (kind === 'dec') {
+          if (state.floorRule && state.count <= 0) {
+            appendLog('Clicked -, but state stayed the same because min = 0.');
+            return;
+          }
+          state.count -= 1;
+        }
+
+        if (kind === 'reset') {
+          state.count = 0;
+        }
+
+        if (kind === 'preset') {
+          state.count = 1;
+        }
+
+        render();
+        appendLog(`Action: ${kind}. State changed from ${before} to ${state.count}.`);
+      }
+
+      document.getElementById('inc').addEventListener('click', () => applyTransition('inc'));
+      document.getElementById('dec').addEventListener('click', () => applyTransition('dec'));
+      document.getElementById('reset').addEventListener('click', () => applyTransition('reset'));
+      document.getElementById('preset').addEventListener('click', () => applyTransition('preset'));
+
+      floorRuleEl.addEventListener('change', (event) => {
+        state.floorRule = event.target.checked;
+        render();
+        appendLog(`Rule changed: count cannot go below 0 = ${state.floorRule}.`);
+      });
+
+      maxRuleEl.addEventListener('change', (event) => {
+        state.maxRule = event.target.checked;
+        render();
+        appendLog(`Rule changed: max count is 2 = ${state.maxRule}.`);
+      });
+
+      document.querySelectorAll('[data-answer]').forEach((button) => {
+        button.addEventListener('click', () => {
+          const id = button.getAttribute('data-answer');
+          document.getElementById(`answer-${id}`).classList.toggle('visible');
+        });
+      });
+
+      render();
+      appendLog('TinyLab ready. Start poking at the state.');
+    </script>
+  </body>
+</html>

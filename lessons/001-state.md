@@ -35,18 +35,21 @@ Example:
 - but the session state has already expired
 - the UI and reality drift apart
 
-## Tiny build / reality check
+## TinyLab
 
-Build a tiny counter with three actions:
-- increment
-- decrement
-- reset
+Use the interactive state puzzle in `lessons/tinylabs/001-state-counter.html`.
 
-Then ask:
+Prompts:
+- Start at `0`. Click `+`, `+`, `-`. What should the display show?
+- Now turn on the rule that count cannot go below `0`. Start at `0`. Click `-`, `-`, `+`. What shows now?
+- Turn on the max rule (`max = 2`). Start at `1`. Click `+`, `+`. Why does the second click not change the display?
+
+Questions to ask:
 - what is the state?
 - where does it live?
 - what changes it?
 - what reads it?
+- when does a click fail to change state?
 
 ## Where we'll use it soon
 

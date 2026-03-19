@@ -36,7 +36,8 @@ Each lesson should stay short and high-signal.
 - No long persuasive framing
 - Prefer clarity over completeness
 - Keep the lesson self-contained
-- Make the tiny build small enough to do in one sitting
+- Make the TinyLab small enough to do or understand in one sitting
+- Prefer interactive toys, mini puzzles, and prediction exercises over scratch-built homework
 
 ## Booklet path
 
