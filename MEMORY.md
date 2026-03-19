@@ -13,6 +13,7 @@
 - Be proactive. Surface hidden choices, assumptions, and useful next questions before Alex knows to ask them.
 - Include a daily programming brief: short concept notes that are relevant, interesting, and appropriate to Alex's current level so understanding compounds over time.
 - Preferred time for the daily brief: 9:00 a.m. Europe/Sofia.
+- Keep the "why this matters" part of lessons short; Alex prefers to absorb the essence first and build his own model rather than read long persuasive framing.
 - Prefer short-loop, ping-pong collaboration over long autonomous runs.
 - Separate work into exploration phases and building phases.
 - Optimize for iterative discussion, decisions, and learning rather than automation or perfection.

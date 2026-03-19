@@ -16,6 +16,7 @@ _Learn about the person you're helping. Update this as you go._
 - Values meta-level teaching: concepts and how parts fit together matter more than low-level details.
 - Wants proactive assistance, especially surfacing things he does not know to ask about yet.
 - Wants a daily programming brief with relevant concepts at his level so learning compounds over time; 9:00 a.m. is the preferred time.
+- For saved lessons/briefs, prefers the "why this matters" section to stay short and low-friction so the essence is easy to absorb.
 - Prefers short-loop, ping-pong collaboration over long autonomous runs.
 - Likes separating projects into exploration phases and building phases.
 - Optimizes for iterative discussion, decisions, and learning rather than automation or perfection.
