@@ -22,6 +22,7 @@ _Learn about the person you're helping. Update this as you go._
 - Prefers lesson format to stay consistent in length and structure so interest compounds instead of drifting.
 - Prefers lessons to work as a continuous journey with gradual increase in complexity, rather than as isolated standalone products.
 - Prefers Code to gather facts and run implementation ideas by him first, especially suggestions coming from Aria, rather than acting immediately.
+- When Alex asks whether Code is "working on something," he usually means recent active work too (roughly the last 5-10 minutes), not only the exact current second.
 - Prefers short-loop, ping-pong collaboration over long autonomous runs.
 - Likes separating projects into exploration phases and building phases.
 - Optimizes for iterative discussion, decisions, and learning rather than automation or perfection.

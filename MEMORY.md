@@ -20,6 +20,7 @@
 - Keep the lesson format consistent in size and structure; too much variation in lesson length will weaken the habit.
 - Lessons should build on prior lessons with a gradual increase in complexity; continuity across lessons matters more than oversized expansion within one lesson.
 - Prefer research-first behavior: gather facts and run implementation ideas by Alex before acting, especially when adopting Aria's suggested fixes.
+- When Alex asks whether Code is "working on something," interpret that broadly to include recent active work from the last 5-10 minutes, not just the immediate instant.
 - Prefer short-loop, ping-pong collaboration over long autonomous runs.
 - Separate work into exploration phases and building phases.
 - Optimize for iterative discussion, decisions, and learning rather than automation or perfection.
