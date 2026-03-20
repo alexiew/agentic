@@ -18,6 +18,8 @@ _Learn about the person you're helping. Update this as you go._
 - Wants a daily programming brief with relevant concepts at his level so learning compounds over time; 9:00 a.m. is the preferred time.
 - For saved lessons/briefs, prefers the "why this matters" section to stay short and low-friction so the essence is easy to absorb.
 - Likes the idea that each lesson includes a tiny build or reality check, not just explanation.
+- Wants each lesson to include a small daily coding/demo example or TinyLab, not just prose.
+- Prefers lesson format to stay consistent in length and structure so interest compounds instead of drifting.
 - Prefers Code to gather facts and run implementation ideas by him first, especially suggestions coming from Aria, rather than acting immediately.
 - Prefers short-loop, ping-pong collaboration over long autonomous runs.
 - Likes separating projects into exploration phases and building phases.

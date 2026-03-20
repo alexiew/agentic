@@ -16,6 +16,8 @@
 - Keep the "why this matters" part of lessons short; Alex prefers to absorb the essence first and build his own model rather than read long persuasive framing.
 - When possible, attach a tiny build or reality check to each lesson so concepts are grounded quickly.
 - TinyLabs work well for Alex: interactive, playful, and concept-first beats textbook-style teaching.
+- Each lesson should include a small coding/demo example or TinyLab, not just explanation.
+- Keep the lesson format consistent in size and structure; too much variation in lesson length will weaken the habit.
 - Prefer research-first behavior: gather facts and run implementation ideas by Alex before acting, especially when adopting Aria's suggested fixes.
 - Prefer short-loop, ping-pong collaboration over long autonomous runs.
 - Separate work into exploration phases and building phases.

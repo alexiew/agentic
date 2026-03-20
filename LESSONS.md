@@ -27,7 +27,7 @@ Each lesson should stay short and high-signal.
 4. **Mental model**
 5. **Tiny example**
 6. **Common mistake**
-7. **Tiny build / reality check**
+7. **TinyLab / demo**
 8. **Where we'll use it soon**
 
 ## Style
@@ -40,6 +40,15 @@ Each lesson should stay short and high-signal.
 - Prefer interactive toys, mini puzzles, and prediction exercises over scratch-built homework
 
 ## Booklet path
+
+Likely future sections:
+
+- Foundations
+- Building Blocks
+- Web Apps
+- Debugging
+- Systems Thinking
+h
 
 Likely future sections:
 
