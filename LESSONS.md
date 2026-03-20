@@ -36,19 +36,12 @@ Each lesson should stay short and high-signal.
 - No long persuasive framing
 - Prefer clarity over completeness
 - Keep the lesson self-contained
+- Keep the lesson length and section rhythm broadly consistent from day to day
+- Build continuity across lessons; each lesson should lean on prior ones and increase complexity gradually
 - Make the TinyLab small enough to do or understand in one sitting
-- Prefer interactive toys, mini puzzles, and prediction exercises over scratch-built homework
+- Prefer interactive toys, mini puzzles, prediction exercises, or tiny demos over scratch-built homework
 
 ## Booklet path
-
-Likely future sections:
-
-- Foundations
-- Building Blocks
-- Web Apps
-- Debugging
-- Systems Thinking
-h
 
 Likely future sections:
 

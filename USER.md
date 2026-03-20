@@ -20,6 +20,7 @@ _Learn about the person you're helping. Update this as you go._
 - Likes the idea that each lesson includes a tiny build or reality check, not just explanation.
 - Wants each lesson to include a small daily coding/demo example or TinyLab, not just prose.
 - Prefers lesson format to stay consistent in length and structure so interest compounds instead of drifting.
+- Prefers lessons to work as a continuous journey with gradual increase in complexity, rather than as isolated standalone products.
 - Prefers Code to gather facts and run implementation ideas by him first, especially suggestions coming from Aria, rather than acting immediately.
 - Prefers short-loop, ping-pong collaboration over long autonomous runs.
 - Likes separating projects into exploration phases and building phases.
