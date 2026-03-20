@@ -1,0 +1,300 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>TinyLab 002 — Abstraction</title>
+    <style>
+      :root {
+        color-scheme: dark;
+        --bg: #09090b;
+        --panel: #18181b;
+        --panel-2: #27272a;
+        --text: #f4f4f5;
+        --muted: #a1a1aa;
+        --accent: #a855f7;
+        --accent-2: #22c55e;
+        --border: #3f3f46;
+      }
+      * { box-sizing: border-box; }
+      body {
+        margin: 0;
+        font-family: Inter, ui-sans-serif, system-ui, sans-serif;
+        background: linear-gradient(180deg, #09090b 0%, #18181b 100%);
+        color: var(--text);
+        min-height: 100vh;
+      }
+      .wrap { max-width: 1050px; margin: 0 auto; padding: 32px 20px 56px; }
+      .hero, .panel {
+        background: rgba(24, 24, 27, 0.92);
+        border: 1px solid var(--border);
+        border-radius: 18px;
+        padding: 22px;
+      }
+      .hero { margin-bottom: 18px; }
+      h1, h2, h3, p { margin-top: 0; }
+      h1 { font-size: 1.8rem; margin-bottom: 8px; }
+      p, li { color: var(--muted); line-height: 1.55; }
+      code, pre {
+        font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      }
+      code {
+        background: #0f0f12;
+        border: 1px solid #27272a;
+        padding: 2px 6px;
+        border-radius: 8px;
+        color: #e9d5ff;
+      }
+      .grid {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 18px;
+      }
+      .state-box {
+        display: grid;
+        grid-template-columns: repeat(3, 1fr);
+        gap: 12px;
+        margin-bottom: 18px;
+      }
+      .stat {
+        background: var(--panel-2);
+        border: 1px solid var(--border);
+        border-radius: 14px;
+        padding: 14px;
+      }
+      .stat-label {
+        font-size: 0.78rem;
+        color: var(--muted);
+        margin-bottom: 8px;
+        text-transform: uppercase;
+        letter-spacing: 0.06em;
+      }
+      .stat-value { font-size: 1.6rem; font-weight: 700; color: white; }
+      .controls, .answers { display: flex; flex-wrap: wrap; gap: 10px; }
+      button {
+        appearance: none;
+        border: 1px solid var(--border);
+        background: #27272a;
+        color: var(--text);
+        border-radius: 12px;
+        padding: 10px 14px;
+        font-size: 0.92rem;
+        font-weight: 600;
+        cursor: pointer;
+        transition: 0.15s ease;
+      }
+      button:hover { border-color: #71717a; background: #33333a; }
+      button.primary { background: #581c87; border-color: #7e22ce; color: #f3e8ff; }
+      button.success { background: #14532d; border-color: #166534; color: #dcfce7; }
+      .code {
+        background: #0f0f12;
+        border: 1px solid #27272a;
+        border-radius: 14px;
+        padding: 14px;
+        white-space: pre-wrap;
+        font-size: 0.92rem;
+        color: #e4e4e7;
+      }
+      .log {
+        margin-top: 14px;
+        background: #0f0f12;
+        border: 1px solid #27272a;
+        border-radius: 14px;
+        padding: 14px;
+        min-height: 110px;
+        white-space: pre-wrap;
+        font-size: 0.9rem;
+        color: #d4d4d8;
+      }
+      .prompt {
+        background: var(--panel-2);
+        border: 1px solid var(--border);
+        border-radius: 14px;
+        padding: 14px;
+        margin-bottom: 12px;
+      }
+      .answer {
+        display: none;
+        margin-top: 10px;
+        padding: 10px 12px;
+        border-left: 3px solid var(--accent);
+        background: rgba(168, 85, 247, 0.12);
+        color: #f3e8ff;
+        border-radius: 0 10px 10px 0;
+      }
+      .answer.visible { display: block; }
+      .pill {
+        display: inline-block;
+        padding: 4px 8px;
+        border-radius: 999px;
+        background: rgba(168, 85, 247, 0.14);
+        border: 1px solid rgba(168, 85, 247, 0.28);
+        color: #e9d5ff;
+        font-size: 0.78rem;
+        margin-right: 8px;
+      }
+      @media (max-width: 900px) {
+        .grid { grid-template-columns: 1fr; }
+        .state-box { grid-template-columns: 1fr; }
+      }
+    </style>
+  </head>
+  <body>
+    <div class="wrap">
+      <section class="hero">
+        <div class="pill">TinyLab 002</div>
+        <h1>Abstraction — same rule, clearer handle</h1>
+        <p>
+          Yesterday, state was about <em>what the system is holding</em>. Today is about how to work with that state
+          without dragging every detail around in your head. This TinyLab compares a raw rule with a named abstraction.
+        </p>
+      </section>
+
+      <div class="grid">
+        <section class="panel">
+          <h2>Play area</h2>
+
+          <div class="state-box">
+            <div class="stat">
+              <div class="stat-label">Cart total</div>
+              <div class="stat-value" id="total">40</div>
+            </div>
+            <div class="stat">
+              <div class="stat-label">Premium user</div>
+              <div class="stat-value" id="premium">No</div>
+            </div>
+            <div class="stat">
+              <div class="stat-label">Weekend sale</div>
+              <div class="stat-value" id="sale">Off</div>
+            </div>
+          </div>
+
+          <div class="controls">
+            <button id="add10">+ 10 total</button>
+            <button id="sub10">- 10 total</button>
+            <button id="togglePremium">Toggle premium</button>
+            <button id="toggleSale">Toggle weekend sale</button>
+            <button id="reset" class="primary">Reset</button>
+          </div>
+
+          <h3 style="margin-top: 18px;">Rule comparison</h3>
+          <div class="code" id="rawCode"></div>
+          <div class="code" id="abstractCode" style="margin-top: 10px;"></div>
+
+          <div class="log" id="log"></div>
+        </section>
+
+        <section class="panel">
+          <h2>Puzzle prompts</h2>
+
+          <div class="prompt">
+            <strong>Prompt A</strong>
+            <p>Start with total <code>40</code>. Click <code>+10</code>. Which version becomes easier to read: the raw rule or the named function?</p>
+            <button data-answer="a" class="success">Reveal answer</button>
+            <div class="answer" id="answer-a">Both compute the same thing, but the named function exposes the meaning faster. That is the beginning of abstraction.</div>
+          </div>
+
+          <div class="prompt">
+            <strong>Prompt B</strong>
+            <p>Now turn on <code>premium user</code>. If the rule changes, which version is easier to update without hunting through the whole program?</p>
+            <button data-answer="b" class="success">Reveal answer</button>
+            <div class="answer" id="answer-b">The named function. You change the logic in one place and keep the rest of the code reading at the idea level.</div>
+          </div>
+
+          <div class="prompt">
+            <strong>Prompt C</strong>
+            <p>Turn on <code>weekend sale</code> too. The state got more complex. What changed? The state? The abstraction? Or both?</p>
+            <button data-answer="c" class="success">Reveal answer</button>
+            <div class="answer" id="answer-c">Both matter, but in different ways. The state holds the facts. The abstraction is how we package the rule that reads those facts.</div>
+          </div>
+
+          <h3 style="margin-top: 16px;">Questions to hold</h3>
+          <ul>
+            <li>Where does the actual rule live?</li>
+            <li>What part is state, and what part is abstraction?</li>
+            <li>When does a function make code clearer?</li>
+            <li>When would a function just add ceremony?</li>
+          </ul>
+        </section>
+      </div>
+    </div>
+
+    <script>
+      const state = { total: 40, premium: false, weekendSale: false };
+      const totalEl = document.getElementById('total');
+      const premiumEl = document.getElementById('premium');
+      const saleEl = document.getElementById('sale');
+      const rawCodeEl = document.getElementById('rawCode');
+      const abstractCodeEl = document.getElementById('abstractCode');
+      const logEl = document.getElementById('log');
+
+      function getsFreeShipping(cart) {
+        return cart.total >= 50 || cart.premium || cart.weekendSale;
+      }
+
+      function shippingCostRaw(cart) {
+        if (cart.total >= 50 || cart.premium || cart.weekendSale) {
+          return 0;
+        }
+        return 10;
+      }
+
+      function render() {
+        totalEl.textContent = String(state.total);
+        premiumEl.textContent = state.premium ? 'Yes' : 'No';
+        saleEl.textContent = state.weekendSale ? 'On' : 'Off';
+
+        rawCodeEl.textContent = `Raw rule\n\nif (cart.total >= 50 || cart.premium || cart.weekendSale) {\n  shipping = 0;\n} else {\n  shipping = 10;\n}\n\nCurrent shipping: ${shippingCostRaw(state)}`;
+
+        abstractCodeEl.textContent = `Abstraction\n\nfunction getsFreeShipping(cart) {\n  return cart.total >= 50 || cart.premium || cart.weekendSale;\n}\n\nif (getsFreeShipping(cart)) {\n  shipping = 0;\n} else {\n  shipping = 10;\n}\n\nCurrent shipping: ${getsFreeShipping(state) ? 0 : 10}`;
+      }
+
+      function log(message) {
+        const stamp = new Date().toLocaleTimeString('en-GB');
+        logEl.textContent = `[${stamp}] ${message}\n` + logEl.textContent;
+      }
+
+      document.getElementById('add10').addEventListener('click', () => {
+        state.total += 10;
+        render();
+        log(`Added 10. State changed: total = ${state.total}`);
+      });
+
+      document.getElementById('sub10').addEventListener('click', () => {
+        state.total -= 10;
+        render();
+        log(`Subtracted 10. State changed: total = ${state.total}`);
+      });
+
+      document.getElementById('togglePremium').addEventListener('click', () => {
+        state.premium = !state.premium;
+        render();
+        log(`Premium toggled to ${state.premium}`);
+      });
+
+      document.getElementById('toggleSale').addEventListener('click', () => {
+        state.weekendSale = !state.weekendSale;
+        render();
+        log(`Weekend sale toggled to ${state.weekendSale}`);
+      });
+
+      document.getElementById('reset').addEventListener('click', () => {
+        state.total = 40;
+        state.premium = false;
+        state.weekendSale = false;
+        render();
+        log('Reset state to baseline.');
+      });
+
+      document.querySelectorAll('[data-answer]').forEach((button) => {
+        button.addEventListener('click', () => {
+          const id = button.getAttribute('data-answer');
+          document.getElementById(`answer-${id}`).classList.toggle('visible');
+        });
+      });
+
+      render();
+      log('TinyLab ready. Compare the state to the abstraction that reads it.');
+    </script>
+  </body>
+</html>
