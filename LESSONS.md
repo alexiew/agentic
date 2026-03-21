@@ -40,6 +40,7 @@ Each lesson should stay short and high-signal.
 - Build continuity across lessons; each lesson should lean on prior ones and increase complexity gradually
 - Make the TinyLab small enough to do or understand in one sitting
 - Prefer interactive toys, mini puzzles, prediction exercises, or tiny demos over scratch-built homework
+- Before writing a new lesson, calibrate against the previous finalized lesson rather than relying on memory alone
 
 ## Booklet path
 
