@@ -19,6 +19,7 @@
 - Each lesson should include a small coding/demo example or TinyLab, not just explanation.
 - Keep the lesson format consistent in size and structure; too much variation in lesson length will weaken the habit.
 - Lessons should build on prior lessons with a gradual increase in complexity; continuity across lessons matters more than oversized expansion within one lesson.
+- For daily lesson consistency, use the previous finalized lesson as a calibration artifact for complexity, length, section rhythm, and TinyLab presence before writing the next lesson.
 - Prefer research-first behavior: gather facts and run implementation ideas by Alex before acting, especially when adopting Aria's suggested fixes.
 - When Alex asks whether Code is "working on something," interpret that broadly to include recent active work from the last 5-10 minutes, not just the immediate instant.
 - Prefer short-loop, ping-pong collaboration over long autonomous runs.
