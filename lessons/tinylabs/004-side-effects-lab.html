@@ -1,0 +1,271 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>TinyLab 004 — Side Effects</title>
+    <style>
+      :root {
+        color-scheme: dark;
+        --bg: #09090b;
+        --panel: #18181b;
+        --panel-2: #27272a;
+        --text: #f4f4f5;
+        --muted: #a1a1aa;
+        --accent: #f59e0b;
+        --accent-2: #22c55e;
+        --border: #3f3f46;
+      }
+      * { box-sizing: border-box; }
+      body {
+        margin: 0;
+        font-family: Inter, ui-sans-serif, system-ui, sans-serif;
+        background: linear-gradient(180deg, #09090b 0%, #18181b 100%);
+        color: var(--text);
+        min-height: 100vh;
+      }
+      .wrap { max-width: 1100px; margin: 0 auto; padding: 32px 20px 56px; }
+      .hero, .panel {
+        background: rgba(24, 24, 27, 0.92);
+        border: 1px solid var(--border);
+        border-radius: 18px;
+        padding: 22px;
+      }
+      .hero { margin-bottom: 18px; }
+      h1, h2, h3, p { margin-top: 0; }
+      h1 { font-size: 1.8rem; margin-bottom: 8px; }
+      p, li { color: var(--muted); line-height: 1.55; }
+      code {
+        background: #0f0f12;
+        border: 1px solid #27272a;
+        padding: 2px 6px;
+        border-radius: 8px;
+        color: #fde68a;
+        font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      }
+      .grid { display: grid; grid-template-columns: 1fr 1fr; gap: 18px; }
+      .stats { display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; margin-bottom: 18px; }
+      .stat {
+        background: var(--panel-2);
+        border: 1px solid var(--border);
+        border-radius: 14px;
+        padding: 14px;
+      }
+      .stat-label {
+        font-size: 0.78rem;
+        color: var(--muted);
+        margin-bottom: 8px;
+        text-transform: uppercase;
+        letter-spacing: 0.06em;
+      }
+      .stat-value { font-size: 1.6rem; font-weight: 700; color: white; }
+      .controls { display: flex; flex-wrap: wrap; gap: 10px; margin-bottom: 16px; }
+      button, input {
+        border: 1px solid var(--border);
+        background: #27272a;
+        color: var(--text);
+        border-radius: 12px;
+        padding: 10px 14px;
+        font-size: 0.95rem;
+      }
+      button { cursor: pointer; font-weight: 600; }
+      button:hover { border-color: #71717a; background: #33333a; }
+      button.primary { background: #4a2d04; border-color: #92400e; color: #fde68a; }
+      button.success { background: #14532d; border-color: #166534; color: #dcfce7; }
+      .code, .log {
+        background: #0f0f12;
+        border: 1px solid #27272a;
+        border-radius: 14px;
+        padding: 14px;
+        white-space: pre-wrap;
+        font-size: 0.92rem;
+        color: #e4e4e7;
+        font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      }
+      .log { min-height: 120px; margin-top: 12px; }
+      .prompt {
+        background: var(--panel-2);
+        border: 1px solid var(--border);
+        border-radius: 14px;
+        padding: 14px;
+        margin-bottom: 12px;
+      }
+      .answer {
+        display: none;
+        margin-top: 10px;
+        padding: 10px 12px;
+        border-left: 3px solid var(--accent);
+        background: rgba(245, 158, 11, 0.12);
+        color: #fef3c7;
+        border-radius: 0 10px 10px 0;
+      }
+      .answer.visible { display: block; }
+      .pill {
+        display: inline-block;
+        padding: 4px 8px;
+        border-radius: 999px;
+        background: rgba(245, 158, 11, 0.14);
+        border: 1px solid rgba(245, 158, 11, 0.28);
+        color: #fde68a;
+        font-size: 0.78rem;
+        margin-right: 8px;
+      }
+      @media (max-width: 900px) {
+        .grid { grid-template-columns: 1fr; }
+        .stats { grid-template-columns: 1fr 1fr; }
+      }
+    </style>
+  </head>
+  <body>
+    <div class="wrap">
+      <section class="hero">
+        <div class="pill">TinyLab 004</div>
+        <h1>Side effects — output plus outside change</h1>
+        <p>
+          This TinyLab compares a pure function to a side-effecting one.
+          The important question is not just “what came out?” but also “what changed outside the function?”
+        </p>
+      </section>
+
+      <div class="grid">
+        <section class="panel">
+          <h2>Play area</h2>
+
+          <div class="controls">
+            <label>Input <input id="inputValue" type="number" value="5" style="width: 100px; margin-left: 6px;" /></label>
+            <button id="runPure">Run pure function</button>
+            <button id="runEffect" class="primary">Run function with side effect</button>
+            <button id="reset">Reset</button>
+          </div>
+
+          <div class="stats">
+            <div class="stat">
+              <div class="stat-label">Input</div>
+              <div class="stat-value" id="inputDisplay">5</div>
+            </div>
+            <div class="stat">
+              <div class="stat-label">Last output</div>
+              <div class="stat-value" id="outputDisplay">6</div>
+            </div>
+            <div class="stat">
+              <div class="stat-label">External counter</div>
+              <div class="stat-value" id="counterDisplay">0</div>
+            </div>
+            <div class="stat">
+              <div class="stat-label">Log size</div>
+              <div class="stat-value" id="logSizeDisplay">1</div>
+            </div>
+          </div>
+
+          <div class="code" id="codeView"></div>
+          <div class="log" id="logView"></div>
+        </section>
+
+        <section class="panel">
+          <h2>Puzzle prompts</h2>
+
+          <div class="prompt">
+            <strong>Prompt A</strong>
+            <p>If you run the pure function twice with input <code>5</code>, what should happen to the output and the outside world?</p>
+            <button data-answer="a" class="success">Reveal answer</button>
+            <div class="answer" id="answer-a">The output stays predictable, and nothing outside the function changes. That is what makes pure functions easier to reason about.</div>
+          </div>
+
+          <div class="prompt">
+            <strong>Prompt B</strong>
+            <p>If you run the side-effecting function twice with the same input, why might debugging become harder?</p>
+            <button data-answer="b" class="success">Reveal answer</button>
+            <div class="answer" id="answer-b">Because the return value is no longer the whole story. You also have to track the changing outside state, like counters, logs, or mutated objects.</div>
+          </div>
+
+          <div class="prompt">
+            <strong>Prompt C</strong>
+            <p>Are side effects always bad?</p>
+            <button data-answer="c" class="success">Reveal answer</button>
+            <div class="answer" id="answer-c">No. Real software needs side effects all the time. The real skill is noticing them, isolating them, and not hiding them carelessly inside code that looks pure.</div>
+          </div>
+
+          <h3 style="margin-top: 16px;">Questions to hold</h3>
+          <ul>
+            <li>What is the output?</li>
+            <li>What changed outside the function?</li>
+            <li>Would a second call behave exactly the same?</li>
+            <li>What makes the pure version easier to reason about?</li>
+          </ul>
+        </section>
+      </div>
+    </div>
+
+    <script>
+      const inputEl = document.getElementById('inputValue');
+      const inputDisplay = document.getElementById('inputDisplay');
+      const outputDisplay = document.getElementById('outputDisplay');
+      const counterDisplay = document.getElementById('counterDisplay');
+      const logSizeDisplay = document.getElementById('logSizeDisplay');
+      const codeView = document.getElementById('codeView');
+      const logView = document.getElementById('logView');
+
+      const state = {
+        externalCounter: 0,
+        log: ['TinyLab ready.'],
+        lastOutput: 6,
+      };
+
+      function pureAddOne(x) {
+        return x + 1;
+      }
+
+      function addOneWithSideEffect(x) {
+        state.externalCounter += 1;
+        state.log.unshift(`Side effect happened: externalCounter is now ${state.externalCounter}`);
+        return x + 1;
+      }
+
+      function render(kind = 'pure') {
+        const input = Number(inputEl.value || 0);
+        inputDisplay.textContent = String(input);
+        outputDisplay.textContent = String(state.lastOutput);
+        counterDisplay.textContent = String(state.externalCounter);
+        logSizeDisplay.textContent = String(state.log.length);
+        logView.textContent = state.log.join('\n');
+
+        if (kind === 'pure') {
+          codeView.textContent = `function pureAddOne(x) {\n  return x + 1;\n}\n\n// no outside state changes`;
+        } else {
+          codeView.textContent = `let externalCounter = 0;\n\nfunction addOneWithSideEffect(x) {\n  externalCounter += 1;\n  return x + 1;\n}\n\n// output + outside state change`;
+        }
+      }
+
+      document.getElementById('runPure').addEventListener('click', () => {
+        const input = Number(inputEl.value || 0);
+        state.lastOutput = pureAddOne(input);
+        state.log.unshift(`Pure run: input ${input} -> output ${state.lastOutput}. No outside state changed.`);
+        render('pure');
+      });
+
+      document.getElementById('runEffect').addEventListener('click', () => {
+        const input = Number(inputEl.value || 0);
+        state.lastOutput = addOneWithSideEffect(input);
+        state.log.unshift(`Effect run: input ${input} -> output ${state.lastOutput}. Outside state changed too.`);
+        render('effect');
+      });
+
+      document.getElementById('reset').addEventListener('click', () => {
+        inputEl.value = 5;
+        state.externalCounter = 0;
+        state.log = ['TinyLab reset.'];
+        state.lastOutput = 6;
+        render('pure');
+      });
+
+      document.querySelectorAll('[data-answer]').forEach((button) => {
+        button.addEventListener('click', () => {
+          const id = button.getAttribute('data-answer');
+          document.getElementById(`answer-${id}`).classList.toggle('visible');
+        });
+      });
+
+      render('pure');
+    </script>
+  </body>
+</html>
