@@ -1,0 +1,40 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>TinyLab 010 — Interfaces</title>
+  <style>
+    :root { color-scheme: light dark; --bg:#0b1020; --panel:#121933; --muted:#9fb0d1; --text:#eef3ff; --accent:#7cc4ff; --border:#2a3566; }
+    body { margin:0; font-family:ui-sans-serif,system-ui,sans-serif; background:var(--bg); color:var(--text); }
+    .wrap { max-width:1100px; margin:0 auto; padding:24px; }
+    .grid { display:grid; gap:16px; grid-template-columns:repeat(auto-fit,minmax(280px,1fr)); }
+    .card { background:var(--panel); border:1px solid var(--border); border-radius:14px; padding:16px; }
+    pre { background:#0e1430; border:1px solid var(--border); border-radius:10px; padding:12px; white-space:pre-wrap; }
+    p { color:var(--muted); }
+  </style>
+</head>
+<body>
+<div class="wrap">
+  <h1>TinyLab 010 — Interfaces</h1>
+  <p>Compare a weak agreement with a strong agreement between system parts.</p>
+  <div class="grid">
+    <div class="card">
+      <h2>Weak interface</h2>
+      <pre>handleData(x)</pre>
+      <p>What is x? What comes back? What is required? What is preserved?</p>
+    </div>
+    <div class="card">
+      <h2>Stronger interface</h2>
+      <pre>saveTender({
+  identifier,
+  title,
+  deadline,
+  deepLink
+}) -> { saved: true, id }</pre>
+      <p>The agreement is visible. An agent can implement the inside while keeping the contract stable.</p>
+    </div>
+  </div>
+</div>
+</body>
+</html>

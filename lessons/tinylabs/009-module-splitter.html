@@ -1,0 +1,42 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>TinyLab 009 — Modules</title>
+  <style>
+    :root { color-scheme: light dark; --bg:#0b1020; --panel:#121933; --muted:#9fb0d1; --text:#eef3ff; --accent:#7cc4ff; --border:#2a3566; }
+    body { margin:0; font-family:ui-sans-serif,system-ui,sans-serif; background:var(--bg); color:var(--text); }
+    .wrap { max-width:1100px; margin:0 auto; padding:24px; }
+    .grid { display:grid; gap:16px; grid-template-columns:repeat(auto-fit,minmax(260px,1fr)); }
+    .card { background:var(--panel); border:1px solid var(--border); border-radius:14px; padding:16px; }
+    ul { color:var(--muted); }
+  </style>
+</head>
+<body>
+<div class="wrap">
+  <h1>TinyLab 009 — Modules</h1>
+  <p style="color:#9fb0d1">Same system, two different splits. Which one would you rather hand to a coding agent?</p>
+  <div class="grid">
+    <div class="card">
+      <h2>Blob version</h2>
+      <ul>
+        <li>fetchAndParseAndFilterAndSave.js</li>
+        <li>contains scraping, scoring, DB writing, and logging</li>
+        <li>one edit risks everything</li>
+      </ul>
+    </div>
+    <div class="card">
+      <h2>Module version</h2>
+      <ul>
+        <li>fetch-html.js</li>
+        <li>extract-records.js</li>
+        <li>filter-relevance.js</li>
+        <li>save-records.js</li>
+        <li>each module has one main job</li>
+      </ul>
+    </div>
+  </div>
+</div>
+</body>
+</html>
