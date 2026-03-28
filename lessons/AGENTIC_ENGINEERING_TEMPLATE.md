@@ -1,0 +1,213 @@
+# Agentic Engineering for Builders — Canonical Unit Template
+
+## Official app objective
+
+**Agentic Engineering teaches the concepts, architectures, and workflows needed to get useful, reliable results from coding agents when building real software.**
+
+---
+
+## Unit structure
+
+### Lesson 1
+
+1. Title
+2. Core idea
+3. Why it matters
+4. In practice
+5. TinyLab
+6. Prompt your agent
+7. Add to your instructions
+8. Quick check
+9. Next connection
+
+### Lesson 2+
+
+1. **Previous lesson quiz**
+2. Title
+3. Core idea
+4. Why it matters
+5. In practice
+6. TinyLab
+7. Prompt your agent
+8. Add to your instructions
+9. Quick check
+10. Next connection
+
+---
+
+## Progression rule
+
+For every lesson after Lesson 1, the **Previous lesson quiz** comes first.
+
+If the user does **not** answer the quiz, they do **not** move on to the next lesson.
+
+The app should treat this as a hard progression gate, not an optional warm-up.
+
+---
+
+## Section definitions
+
+### 1. Previous lesson quiz
+- 2–3 short questions
+- concept-checking, not trivia
+- based on the immediately previous lesson
+- required to unlock the next lesson
+
+### 2. Title
+- short, concrete concept name
+
+### 3. Core idea
+- explain the concept simply
+- define the term
+- give the mental model
+
+### 4. Why it matters
+- short, practical explanation
+- what goes wrong without this concept
+- what gets easier with it
+
+### 5. In practice
+- concrete examples from tools, apps, debugging, architecture, or agent workflows
+
+### 6. TinyLab
+- a real interactive mini exercise
+- the user must be able to click, toggle, type, reset, compare, or test something
+- not just a reflection prompt or journaling question
+
+### 7. Prompt your agent
+- one copy-pasteable prompt
+- usable with Codex, Claude Code, or another coding agent
+- tied directly to the lesson concept
+
+### 8. Add to your instructions
+- one short durable rule for `CODEX.md`, `INSTRUCTIONS.md`, `AGENTS.md`, or similar
+- should help the user make the concept persist in future agent behavior
+
+### 9. Quick check
+- short understanding check for the current lesson
+- should be fast and concrete
+
+### 10. Next connection
+- one short bridge to the next concept
+
+---
+
+## TinyLab standard
+
+A TinyLab only counts if the user can **do something** and **observe a result**.
+
+### Good TinyLabs
+- buttons
+- toggles
+- counters
+- branching outcomes
+- input → output
+- compare A vs B
+- change one rule and observe what happens
+
+### Not enough on their own
+- journaling prompts
+- vague reflection
+- “think about an app you use”
+- conceptual questions without interaction
+
+---
+
+## Raccoon guide specification
+
+The guide character is already named:
+
+# Code the Raccoon
+
+Code the Raccoon is the app’s interactive guide.
+
+He is **not** the lesson itself. He is the guide layer around the lesson.
+
+### Code’s jobs
+
+1. **Frame** the lesson at the start
+2. **Run** the previous-lesson quiz
+3. **Guide** the TinyLab with short hints
+4. **Bridge** concept → agent prompt
+5. **Suggest** what belongs in the user’s persistent instructions
+6. **Give short feedback** on progress, errors, and completion
+
+### Where Code appears
+- lesson opening
+- previous-lesson quiz
+- TinyLab guidance
+- Prompt your agent
+- Add to your instructions
+- short feedback/progress moments
+
+### Where Code stays mostly silent
+- long concept explanation
+- dense architecture content
+- detailed examples
+- places where too much mascot voice would weaken clarity
+
+### Tone rules
+
+Code should feel:
+- clever
+- alert
+- slightly mischievous
+- practical
+- lightly funny
+- technically grounded
+
+Code should **not** feel:
+- childish
+- cutesy
+- overtalkative
+- randomly jokey
+- performative
+- like a mascot interrupting serious content
+
+### Good example lines
+- “Try the wrong version first.”
+- “That belongs in your instructions.”
+- “Your agent will mess this up if the boundary is fuzzy.”
+- “Nice. You caught the hidden side effect.”
+
+### Bad example lines
+- “Yay! Great job, superstar!”
+- “Oopsie! Let’s try again, buddy!”
+- “Coding is magic!”
+
+### Design rule
+
+Code the Raccoon should be:
+- present
+- useful
+- memorable
+- disciplined
+
+He should make the app feel guided, not childish.
+
+---
+
+## Product style rules
+
+Keep units:
+- concise
+- practical
+- concept-first
+- architecture-aware
+- agent-oriented
+- light on fluff
+
+Avoid:
+- poetic language
+- “course theater”
+- video-course tone
+- long motivational framing
+- passive content consumption style
+
+---
+
+## Core product principle
+
+This is not a traditional programming course.
+
+It is a structured learning and practice system for people who want to get better results from coding agents when building real software.
