@@ -1,0 +1,639 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Agentic Engineering — Day 5 Pipelines</title>
+  <style>
+    :root {
+      color-scheme: dark;
+      --bg: #0a0d14;
+      --panel: #121826;
+      --panel-2: #181f31;
+      --border: #2a3550;
+      --text: #edf2ff;
+      --muted: #9bacd6;
+      --accent: #78b8ff;
+      --accent-2: #8ef0c4;
+      --warn: #ffd36b;
+      --danger: #ff8f8f;
+      --success: #7cf0a7;
+      --shadow: 0 20px 60px rgba(0,0,0,.35);
+      --radius: 18px;
+    }
+
+    * { box-sizing: border-box; }
+    html, body { margin: 0; padding: 0; background: radial-gradient(circle at top, #111a2f 0%, var(--bg) 45%); color: var(--text); font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif; }
+    body { min-height: 100vh; }
+
+    .shell {
+      max-width: 920px;
+      margin: 0 auto;
+      padding: 28px 18px 80px;
+    }
+
+    .topbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      margin-bottom: 20px;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      background: rgba(120,184,255,.12);
+      color: var(--accent);
+      border: 1px solid rgba(120,184,255,.24);
+      padding: 8px 12px;
+      border-radius: 999px;
+      font-size: 13px;
+      font-weight: 600;
+    }
+
+    .progress {
+      min-width: 180px;
+      text-align: right;
+      color: var(--muted);
+      font-size: 13px;
+    }
+
+    .progress-bar {
+      height: 8px;
+      border-radius: 999px;
+      background: #1b2336;
+      overflow: hidden;
+      margin-top: 8px;
+      border: 1px solid var(--border);
+    }
+    .progress-fill {
+      width: 24%;
+      height: 100%;
+      background: linear-gradient(90deg, var(--accent), #b39dff);
+    }
+
+    .hero, .card {
+      background: linear-gradient(180deg, rgba(255,255,255,.02), rgba(255,255,255,0)), var(--panel);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow);
+    }
+
+    .hero {
+      padding: 26px;
+      margin-bottom: 18px;
+    }
+
+    .eyebrow {
+      color: var(--muted);
+      font-size: 13px;
+      text-transform: uppercase;
+      letter-spacing: .12em;
+      margin-bottom: 8px;
+    }
+
+    h1 {
+      margin: 0;
+      font-size: clamp(34px, 6vw, 52px);
+      line-height: 1.02;
+      letter-spacing: -0.04em;
+    }
+
+    .subtitle {
+      margin-top: 12px;
+      max-width: 720px;
+      color: var(--muted);
+      font-size: 18px;
+      line-height: 1.55;
+    }
+
+    .raccoon {
+      display: grid;
+      grid-template-columns: 56px 1fr;
+      gap: 14px;
+      align-items: start;
+      margin-top: 20px;
+      padding: 16px;
+      background: rgba(120,184,255,.08);
+      border: 1px solid rgba(120,184,255,.2);
+      border-radius: 16px;
+    }
+
+    .raccoon-face {
+      width: 56px;
+      height: 56px;
+      border-radius: 18px;
+      display: grid;
+      place-items: center;
+      background: linear-gradient(180deg, #23304c, #1a2439);
+      border: 1px solid rgba(255,255,255,.08);
+      font-size: 28px;
+    }
+
+    .raccoon h2, .card h2 {
+      margin: 0 0 8px;
+      font-size: 17px;
+    }
+
+    .raccoon p {
+      margin: 0;
+      color: var(--text);
+      line-height: 1.55;
+    }
+
+    .stack {
+      display: grid;
+      gap: 16px;
+    }
+
+    .card {
+      padding: 22px;
+    }
+
+    .card h3 {
+      margin: 0 0 10px;
+      font-size: 22px;
+      letter-spacing: -0.02em;
+    }
+
+    .meta {
+      color: var(--muted);
+      font-size: 14px;
+      margin-bottom: 14px;
+      line-height: 1.5;
+    }
+
+    .question {
+      padding: 16px;
+      background: var(--panel-2);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      margin-top: 12px;
+    }
+
+    .question-title {
+      font-weight: 700;
+      margin-bottom: 12px;
+      line-height: 1.5;
+    }
+
+    .option {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 10px 12px;
+      border-radius: 12px;
+      cursor: pointer;
+      color: var(--text);
+      transition: background .18s ease;
+    }
+
+    .option:hover { background: rgba(255,255,255,.04); }
+    .option input { accent-color: var(--accent); }
+
+    .button-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-top: 16px;
+    }
+
+    button, .ghost-link {
+      border: 1px solid var(--border);
+      background: #1a2337;
+      color: var(--text);
+      border-radius: 12px;
+      padding: 11px 14px;
+      font: inherit;
+      cursor: pointer;
+      transition: transform .12s ease, background .18s ease, border-color .18s ease, opacity .18s ease;
+      text-decoration: none;
+    }
+
+    button:hover, .ghost-link:hover {
+      transform: translateY(-1px);
+      background: #212d46;
+      border-color: #3f537b;
+    }
+
+    button.primary {
+      background: linear-gradient(180deg, #2e6cff, #2353d3);
+      border-color: rgba(255,255,255,.12);
+    }
+
+    button.success { background: linear-gradient(180deg, #1f7f54, #185f40); }
+    button.warn { background: linear-gradient(180deg, #7d5a12, #5f440f); color: #fff4cf; }
+    button:disabled { opacity: .45; cursor: not-allowed; transform: none; }
+
+    .hidden { display: none !important; }
+
+    .lesson-content[aria-hidden="true"] {
+      opacity: .45;
+      pointer-events: none;
+      filter: blur(2px);
+    }
+
+    .status {
+      margin-top: 14px;
+      padding: 12px 14px;
+      border-radius: 12px;
+      font-size: 14px;
+      line-height: 1.5;
+      border: 1px solid transparent;
+    }
+
+    .status.success { background: rgba(124,240,167,.08); border-color: rgba(124,240,167,.28); color: var(--success); }
+    .status.error { background: rgba(255,143,143,.08); border-color: rgba(255,143,143,.25); color: var(--danger); }
+
+    .grid-2 {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 12px;
+    }
+
+    .mini-card {
+      padding: 14px;
+      background: var(--panel-2);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      min-height: 120px;
+    }
+
+    .mini-card h4 {
+      margin: 0 0 8px;
+      font-size: 15px;
+    }
+
+    .mini-card p, .card p, .card li { color: var(--muted); line-height: 1.6; }
+    .card strong { color: var(--text); }
+
+    .pipeline {
+      display: grid;
+      grid-template-columns: repeat(5, 1fr);
+      gap: 10px;
+      margin: 18px 0 10px;
+    }
+
+    .stage {
+      position: relative;
+      padding: 12px 10px;
+      border-radius: 14px;
+      background: #1a2235;
+      border: 1px solid var(--border);
+      text-align: center;
+      font-size: 13px;
+      color: var(--text);
+    }
+
+    .stage small { display: block; margin-top: 4px; color: var(--muted); }
+
+    .stage.broken {
+      border-color: rgba(255,143,143,.45);
+      background: rgba(255,143,143,.08);
+    }
+
+    .lab-controls {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-top: 12px;
+    }
+
+    .toggle {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 10px 12px;
+      border-radius: 12px;
+      background: var(--panel-2);
+      border: 1px solid var(--border);
+      font-size: 14px;
+      color: var(--text);
+    }
+
+    .codebox {
+      margin-top: 14px;
+      background: #0d1322;
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 14px;
+      overflow-x: auto;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      font-size: 13px;
+      line-height: 1.6;
+      white-space: pre-wrap;
+    }
+
+    .footer-note {
+      color: var(--muted);
+      font-size: 13px;
+      text-align: center;
+      margin-top: 28px;
+    }
+
+    @media (max-width: 760px) {
+      .grid-2 { grid-template-columns: 1fr; }
+      .pipeline { grid-template-columns: 1fr; }
+      .topbar { flex-direction: column; align-items: flex-start; }
+      .progress { text-align: left; width: 100%; }
+    }
+  </style>
+</head>
+<body>
+  <div class="shell">
+    <div class="topbar">
+      <div class="brand">
+        <span class="chip">Day 5 of 21</span>
+        <span class="chip">Thinking in systems</span>
+      </div>
+      <div class="progress">
+        Progress
+        <div class="progress-bar"><div class="progress-fill"></div></div>
+      </div>
+    </div>
+
+    <section class="hero">
+      <div class="eyebrow">Agentic Engineering for Builders</div>
+      <h1>Pipelines</h1>
+      <p class="subtitle">
+        Stop thinking “the app does stuff somehow.” Start thinking in stages. That is where systems become inspectable, debuggable, and much easier to build with agents.
+      </p>
+
+      <div class="raccoon">
+        <div class="raccoon-face">🦝</div>
+        <div>
+          <h2>Code the Raccoon</h2>
+          <p>Today’s move: see the stages. Once the flow is visible, the problem stops feeling like soup.</p>
+        </div>
+      </div>
+    </section>
+
+    <div class="stack">
+      <section class="card" id="quiz-card">
+        <h3>Before we start: yesterday’s quiz</h3>
+        <div class="meta">Answer the previous lesson quiz to unlock today’s lesson.</div>
+
+        <div class="question">
+          <div class="question-title">1. A side effect is:</div>
+          <label class="option"><input type="radio" name="q1" value="a"> any variable name</label>
+          <label class="option"><input type="radio" name="q1" value="b"> a change outside the local calculation</label>
+          <label class="option"><input type="radio" name="q1" value="c"> a UI color choice</label>
+          <label class="option"><input type="radio" name="q1" value="d"> an abstract concept with no behavior</label>
+        </div>
+
+        <div class="question">
+          <div class="question-title">2. Why should side effects be explicit?</div>
+          <label class="option"><input type="radio" name="q2" value="a"> because hidden side effects make systems harder to predict</label>
+          <label class="option"><input type="radio" name="q2" value="b"> because side effects should never exist</label>
+          <label class="option"><input type="radio" name="q2" value="c"> because all code must be pure</label>
+          <label class="option"><input type="radio" name="q2" value="d"> because agents can infer them perfectly</label>
+        </div>
+
+        <div class="button-row">
+          <button class="primary" id="submitQuizBtn">Submit quiz</button>
+        </div>
+        <div id="quizStatus"></div>
+      </section>
+
+      <section class="lesson-content" aria-hidden="true" id="lessonContent">
+        <div class="stack">
+          <section class="card">
+            <h3>Core idea</h3>
+            <p>
+              A pipeline is a sequence of stages where work moves step by step through a system.
+            </p>
+            <p>
+              Instead of saying <strong>“the app somehow does the thing”</strong>, we force ourselves to name the stages:
+            </p>
+            <div class="pipeline">
+              <div class="stage">Input<small>something enters</small></div>
+              <div class="stage" id="stageParse">Parse<small>read structure</small></div>
+              <div class="stage" id="stageValidate">Validate<small>check acceptability</small></div>
+              <div class="stage">Transform<small>reshape meaning</small></div>
+              <div class="stage">Save<small>side effect</small></div>
+            </div>
+            <p>
+              That staged shape is what makes systems easier to understand, debug, and explain to an agent.
+            </p>
+          </section>
+
+          <section class="card">
+            <h3>Why it matters</h3>
+            <div class="grid-2">
+              <div class="mini-card">
+                <h4>Without a pipeline</h4>
+                <p>
+                  Everything blurs together. Bugs show up at the end, but the real break may have started three steps earlier.
+                </p>
+              </div>
+              <div class="mini-card">
+                <h4>With a pipeline</h4>
+                <p>
+                  You can point to the broken stage, fix only that stage, and preserve the rest of the system.
+                </p>
+              </div>
+            </div>
+          </section>
+
+          <section class="card">
+            <h3>In practice</h3>
+            <ul>
+              <li><strong>Scrape → normalize → filter → persist</strong></li>
+              <li><strong>Prompt → generate → review → revise</strong></li>
+              <li><strong>User input → validate → save → notify</strong></li>
+            </ul>
+            <p>
+              The right questions are:
+            </p>
+            <ul>
+              <li>What are the stages?</li>
+              <li>Which stage is currently broken?</li>
+              <li>What should happen before persistence?</li>
+              <li>Which stage should an agent build first?</li>
+            </ul>
+          </section>
+
+          <section class="card">
+            <h3>TinyLab 5 — Pipeline Stages</h3>
+            <div class="raccoon" style="margin-top:0;">
+              <div class="raccoon-face">🦝</div>
+              <div>
+                <h2>Code the Raccoon</h2>
+                <p>Break one stage on purpose. That’s where the lesson starts to become real.</p>
+              </div>
+            </div>
+
+            <div class="lab-controls">
+              <label class="toggle"><input type="checkbox" id="breakParse"> Break Parse</label>
+              <label class="toggle"><input type="checkbox" id="breakValidate"> Break Validate</label>
+            </div>
+
+            <div class="button-row">
+              <button class="primary" id="runLabBtn">Run pipeline</button>
+              <button id="resetLabBtn">Reset</button>
+            </div>
+
+            <div class="codebox" id="labOutput">Run the pipeline to inspect the stage flow.</div>
+          </section>
+
+          <section class="card">
+            <h3>Prompt your agent</h3>
+            <div class="codebox" id="promptBox">Map this feature as a pipeline.
+Break it into stages and tell me for each stage:
+1. input,
+2. output,
+3. whether it should be pure or side-effecting,
+4. and what must be true before the next stage runs.</div>
+            <div class="button-row">
+              <button class="success" id="copyPromptBtn">Copy prompt</button>
+            </div>
+          </section>
+
+          <section class="card">
+            <h3>Add to your instructions</h3>
+            <div class="codebox" id="instructionBox">When designing or implementing a feature, first express it as a pipeline of stages before writing code.</div>
+            <div class="button-row">
+              <button class="success" id="copyInstructionBtn">Copy instruction</button>
+            </div>
+          </section>
+
+          <section class="card">
+            <h3>Quick check</h3>
+            <div class="question">
+              <div class="question-title">A pipeline is:</div>
+              <label class="option"><input type="radio" name="check1"> a sequence of stages in a system</label>
+              <label class="option"><input type="radio" name="check1"> a styling convention</label>
+              <label class="option"><input type="radio" name="check1"> a debugging tool only</label>
+              <label class="option"><input type="radio" name="check1"> a database table</label>
+            </div>
+            <div class="question">
+              <div class="question-title">Why are pipelines useful?</div>
+              <label class="option"><input type="radio" name="check2"> They make systems easier to inspect and debug</label>
+              <label class="option"><input type="radio" name="check2"> They remove the need for validation</label>
+              <label class="option"><input type="radio" name="check2"> They make every stage independent</label>
+              <label class="option"><input type="radio" name="check2"> They replace functions</label>
+            </div>
+          </section>
+
+          <section class="card">
+            <h3>What’s next</h3>
+            <p><strong>Tomorrow: Data Shapes</strong></p>
+            <p>Once you see the stages, the next question is: what exactly is moving through them?</p>
+            <div class="raccoon" style="margin-top:0;">
+              <div class="raccoon-face">🦝</div>
+              <div>
+                <h2>Code the Raccoon</h2>
+                <p>A pipeline without clear data shapes is just organized confusion.</p>
+              </div>
+            </div>
+          </section>
+        </div>
+      </section>
+    </div>
+
+    <div class="footer-note">Prototype lesson page UI — Day 5 Pipelines</div>
+  </div>
+
+  <script>
+    const submitQuizBtn = document.getElementById('submitQuizBtn');
+    const quizStatus = document.getElementById('quizStatus');
+    const lessonContent = document.getElementById('lessonContent');
+    const answers = { q1: 'b', q2: 'a' };
+
+    submitQuizBtn.addEventListener('click', () => {
+      let wrong = 0;
+      let unanswered = 0;
+      for (const [name, correct] of Object.entries(answers)) {
+        const selected = document.querySelector(`input[name="${name}"]:checked`);
+        if (!selected) {
+          unanswered++;
+          continue;
+        }
+        if (selected.value !== correct) wrong++;
+      }
+
+      if (unanswered > 0) {
+        quizStatus.innerHTML = `<div class="status error">Answer all questions before continuing.</div>`;
+        return;
+      }
+
+      if (wrong >= 2) {
+        quizStatus.innerHTML = `<div class="status error">2 answers were wrong. In the real app, the next lesson would now be locked for 24 hours.</div>`;
+        return;
+      }
+
+      lessonContent.setAttribute('aria-hidden', 'false');
+      quizStatus.innerHTML = `<div class="status success">Quiz complete. Today’s lesson is unlocked.</div>`;
+      document.getElementById('quiz-card').scrollIntoView({ behavior: 'smooth', block: 'start' });
+    });
+
+    const breakParse = document.getElementById('breakParse');
+    const breakValidate = document.getElementById('breakValidate');
+    const runLabBtn = document.getElementById('runLabBtn');
+    const resetLabBtn = document.getElementById('resetLabBtn');
+    const labOutput = document.getElementById('labOutput');
+    const stageParse = document.getElementById('stageParse');
+    const stageValidate = document.getElementById('stageValidate');
+
+    function resetStages() {
+      stageParse.classList.remove('broken');
+      stageValidate.classList.remove('broken');
+    }
+
+    runLabBtn.addEventListener('click', () => {
+      resetStages();
+      const lines = ['Input → listing HTML arrives'];
+
+      if (breakParse.checked) {
+        stageParse.classList.add('broken');
+        lines.push('Parse → FAILED');
+        lines.push('Validate → receives malformed structure');
+        lines.push('Transform → downstream stages inherit bad shape');
+        lines.push('Save → technically possible, but wrong data may persist');
+      } else if (breakValidate.checked) {
+        stageValidate.classList.add('broken');
+        lines.push('Parse → OK');
+        lines.push('Validate → FAILED');
+        lines.push('Transform → keeps moving bad but structured data');
+        lines.push('Save → may succeed with records that should have been rejected');
+      } else {
+        lines.push('Parse → OK');
+        lines.push('Validate → OK');
+        lines.push('Transform → OK');
+        lines.push('Save → OK');
+        lines.push('Pipeline is healthy. The stages are visible and inspectable.');
+      }
+
+      labOutput.textContent = lines.join('\n');
+    });
+
+    resetLabBtn.addEventListener('click', () => {
+      breakParse.checked = false;
+      breakValidate.checked = false;
+      resetStages();
+      labOutput.textContent = 'Run the pipeline to inspect the stage flow.';
+    });
+
+    async function copyFrom(id, label) {
+      const text = document.getElementById(id).textContent;
+      await navigator.clipboard.writeText(text);
+      const status = document.createElement('div');
+      status.className = 'status success';
+      status.textContent = `${label} copied.`;
+      document.getElementById(id).parentElement.appendChild(status);
+      setTimeout(() => status.remove(), 1800);
+    }
+
+    document.getElementById('copyPromptBtn').addEventListener('click', () => copyFrom('promptBox', 'Prompt'));
+    document.getElementById('copyInstructionBtn').addEventListener('click', () => copyFrom('instructionBox', 'Instruction'));
+  </script>
+</body>
+</html>
