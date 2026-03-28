@@ -1,137 +1,92 @@
-# 007 — Inputs and Outputs
+# 007 — Inputs, Outputs, and Boundaries
+
+## Previous lesson quiz
+1. A data shape describes:
+   - A. only the values inside a list
+   - B. the structure of the information ✅
+   - C. just the UI layout
+   - D. the deployment process
+
+2. Why is explicit shape useful?
+   - A. It makes later stages easier to trust and reason about ✅
+   - B. It removes the need for interfaces
+   - C. It replaces pipelines
+   - D. It only matters in TypeScript
+
+## Title
+Inputs, Outputs, and Boundaries
 
 ## Core idea
-
-Every useful piece of code becomes easier to reason about when you can clearly say:
+Every useful unit in a system becomes easier to reason about when you can say:
 - what goes in
 - what comes out
+- where the boundary is
 
-That sounds simple, but it is one of the foundations of architecture.
+A boundary is the edge of responsibility.
+It tells you what this part of the system owns and what it does not.
 
 ## Why it matters
-
-A lot of messy code feels confusing because its boundaries are unclear.
-You cannot tell:
-- what the function expects
+Messy software often has fuzzy boundaries.
+You can’t tell:
+- what a function expects
 - what it returns
-- what it mutates
-- what it assumes
+- whether it mutates anything else
+- where one responsibility stops and another starts
 
-In agenting programming, this matters because coding agents are much better at building components when the boundary is explicit.
+Agents do much better when the boundary is explicit.
 
-## Mental model
+## In practice
+Examples:
+- a validator receives raw input and returns validated data
+- a saver receives validated data and writes it to storage
+- a filter receives tenders and returns a smaller list
 
-Yesterday was about **data shapes**.
-Today is about the boundary around the shape.
+Useful questions:
+- what exactly is the input?
+- what exactly is the output?
+- what should this unit not be responsible for?
+- where is the clean handoff to the next part?
 
-Think of a component like a box.
-
-The key questions are:
-- What input is allowed in?
-- What output is promised out?
-- Is there a side effect too?
-- What is outside the box, and what is inside it?
-
-For example:
-
-```js
-function scoreTender(tender) {
-  return tender.title.toLowerCase().includes("textile");
-}
-```
-
-The input is a tender object.
-The output is a boolean.
-
-That clarity matters.
-Because once you know the boundary, you can:
-- test it
-- replace it
-- reuse it
-- ask an agent to implement it safely
-
-## Tiny example
-
-Bad boundary:
-
-```js
-function handleThing(x) {
-  // what is x?
-  // what does this return?
-  // does it mutate anything?
-}
-```
-
-Clearer boundary:
-
-```js
-function filterRelevantTenders(tenders) {
-  return tenders.filter(tender => tender.relevant);
-}
-```
-
-Now we know:
-- input: list of tenders
-- output: smaller list of tenders
-- behavior: filtering
-
-That is much easier to compose into a bigger system.
-
-## Common mistake
-
-Letting functions pretend to be transformations when they are really doing multiple kinds of work.
-
-For example:
-- validate input
-- save to DB
-- update UI
-- return a status object
-- log an error
-
-…all inside one boundary
-
-That makes it hard to tell what the function *is*.
-
-## Agenting programming angle
-
-When you work with Codex or Claude Code, one of the cleanest prompts you can give is:
-
-> Build a function that takes X and returns Y. No side effects.
-
-Or:
-
-> Build an API route that accepts this input shape and returns this response shape.
-
-This works because agents do better when the box is well-defined.
-
-Bad prompts create fuzzy boxes.
-Fuzzy boxes create fuzzy systems.
-
-## TinyLab / demo
-
-Use the interactive TinyLab in:
-
+## TinyLab
+Use:
 `lessons/tinylabs/007-io-boundaries.html`
 
+What to do:
+- compare a clean input/output boundary with a messy mixed one
+- observe which version is easier to reason about
+
 What to notice:
-- some versions have crisp boundaries
-- some versions mix transformation and outside-world changes
-- clearer boundaries make both debugging and agent collaboration easier
+- the cleaner the boundary, the easier it is to test and delegate
+- fuzzy boundaries are where systems start leaking responsibilities
 
-Prompts:
-- What exactly is the input here?
-- What exactly is the output?
-- Is there a hidden side effect?
-- If you gave this task to a coding agent, what would need to be specified explicitly?
+## Prompt your agent
+```text
+For this feature, define the boundaries before writing code.
+For each unit, tell me:
+1. what input it accepts,
+2. what output it returns,
+3. what it is responsible for,
+4. and what it should explicitly not do.
+```
 
-## Where we'll use it soon
+## Add to your instructions
+```text
+Make boundaries explicit: define clear inputs, outputs, and responsibility for each unit before implementation.
+```
 
-This concept shows up everywhere:
-- helper functions
-- scripts
-- API routes
-- prompt-to-JSON workflows
-- UI handlers
-- scraper stages
+## Quick check
+1. A boundary is:
+   - A. a file extension
+   - B. the edge of responsibility for a system part ✅
+   - C. a side effect only
+   - D. a deployment environment
 
-When the boundary is explicit, the system becomes easier to build and easier to trust.
+2. Why do explicit inputs and outputs help?
+   - A. They make units easier to test, inspect, and delegate ✅
+   - B. They remove the need for validation
+   - C. They make all code pure automatically
+   - D. They eliminate architecture decisions
+
+## Next connection
+Next comes **Invariants**.
+Once a boundary is clear, the next question is: what must remain true on either side of it?

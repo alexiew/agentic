@@ -1,0 +1,55 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>TinyLab 003 — Functions and Transformations</title>
+  <style>
+    :root { color-scheme: light dark; --bg:#0b1020; --panel:#121933; --muted:#9fb0d1; --text:#eef3ff; --border:#2a3566; }
+    body { margin:0; font-family:ui-sans-serif,system-ui,sans-serif; background:var(--bg); color:var(--text); }
+    .wrap { max-width:1000px; margin:0 auto; padding:24px; }
+    .card { background:var(--panel); border:1px solid var(--border); border-radius:14px; padding:16px; margin-top:16px; }
+    button { border:1px solid var(--border); background:#16204a; color:var(--text); border-radius:999px; padding:10px 14px; cursor:pointer; margin-right:8px; }
+    pre { background:#0e1430; border:1px solid var(--border); border-radius:10px; padding:12px; white-space:pre-wrap; }
+  </style>
+</head>
+<body>
+<div class="wrap">
+  <h1>TinyLab 003 — Functions and Transformations</h1>
+  <div class="card">
+    <button id="cleanBtn">Run clean transform</button>
+    <button id="messyBtn">Run messy version</button>
+    <pre id="out"></pre>
+  </div>
+</div>
+<script>
+const out = document.getElementById('out');
+let sideStore = [];
+const tender = { title: 'Laundry service', authority: 'Hospital', budget: '45000' };
+function normalizeBudget(input) {
+  return { ...input, budget: Number(input.budget) };
+}
+function normalizeAndStore(input) {
+  const result = { ...input, budget: Number(input.budget) };
+  sideStore.push(result);
+  return result;
+}
+document.getElementById('cleanBtn').onclick = () => {
+  out.textContent = [
+    'Input:', JSON.stringify(tender, null, 2), '',
+    'Output:', JSON.stringify(normalizeBudget(tender), null, 2), '',
+    'Only the transformation happened.'
+  ].join('\n');
+};
+document.getElementById('messyBtn').onclick = () => {
+  const result = normalizeAndStore(tender);
+  out.textContent = [
+    'Input:', JSON.stringify(tender, null, 2), '',
+    'Output:', JSON.stringify(result, null, 2), '',
+    `Extra effect: sideStore now contains ${sideStore.length} item(s).`
+  ].join('\n');
+};
+document.getElementById('cleanBtn').click();
+</script>
+</body>
+</html>

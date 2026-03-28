@@ -1,115 +1,99 @@
-# 003 — Functions
+# 003 — Functions and Transformations
+
+## Previous lesson quiz
+1. Abstraction is mainly about:
+   - A. avoiding code completely
+   - B. compressing detail into something you can think with ✅
+   - C. making software more poetic
+   - D. removing all boundaries
+
+2. A good abstraction should:
+   - A. hide what matters most
+   - B. make systems harder to inspect
+   - C. help you reason at the right level ✅
+   - D. replace testing
+
+## Title
+Functions and Transformations
 
 ## Core idea
+A function is a named operation that turns some input into some output.
 
-A function is a named piece of logic that takes some input, does one clear job, and returns a result or causes a specific effect.
+A transformation is the change that happens between those two.
+
+This matters because software is full of transformations:
+- raw data becomes structured data
+- structured data becomes validated data
+- validated data becomes saved data
+- user input becomes system state
+
+Functions give those transformations a clean shape.
 
 ## Why it matters
+If you can describe a piece of software as a transformation, it becomes easier to:
+- test
+- replace
+- compose
+- debug
+- hand to an agent
 
-Functions are one of the main ways code stops being a pile of repeated steps and starts becoming something you can actually think with.
+Coding agents do much better when work is framed as a clear transformation instead of a vague “handle this somehow” request.
 
-## Mental model
+## In practice
+Examples:
+- parse a row into a record
+- score a tender for relevance
+- validate an input object
+- convert raw form fields into a saved model
 
-Lesson #001 was about **state**: what the system is holding.
-Lesson #002 was about **abstraction**: how we avoid carrying every detail around mentally.
+Useful questions:
+- What is the input here?
+- What is the output?
+- What should stay unchanged?
+- Is this really one transformation, or several glued together?
 
-A function is where abstraction becomes operational.
+## TinyLab
+Use:
+`lessons/tinylabs/003-functions-transformations.html`
 
-It is a small machine with a label.
-You hand it something, it does its job, and it gives you something back.
+What to do:
+- run the same input through two different functions
+- compare clean transformation vs mixed behavior
+- change the input and predict the output
 
-That means functions help with three things at once:
-- they **compress logic** into a named unit
-- they **separate responsibilities**
-- they make code read more like **intent** than mechanics
+What to notice:
+- the cleaner the transformation, the easier the system is to reason about
+- when too many things happen at once, the function becomes harder to trust
 
-A useful way to think about it is:
-
-- **state** = what is true right now
-- **abstraction** = the handle for complexity
-- **function** = the tool that actually performs the named piece of logic
-
-So when you write a function, you are not just avoiding repetition.
-You are saying:
-
-> “This operation deserves its own identity.”
-
-That is a deep programming move.
-
-## Tiny example
-
-```js
-function applyDiscount(price, percent) {
-  return price * (1 - percent / 100);
-}
-
-const finalPrice = applyDiscount(100, 20);
-console.log(finalPrice); // 80
+## Prompt your agent
+```text
+Take this feature idea and express it as a set of transformations.
+For each transformation, tell me:
+1. input,
+2. output,
+3. what changes,
+4. and whether it should stay pure or perform side effects.
+Keep the answer architectural, not implementation-heavy.
 ```
 
-Why this is better than inlining the formula everywhere:
-- the logic gets a name
-- the logic becomes reusable
-- if the rule changes, you update one place
+## Add to your instructions
+```text
+Prefer expressing logic as clear transformations with explicit inputs and outputs before adding side effects.
+```
 
-And more importantly, the code starts to read like meaning:
+## Quick check
+1. A function is most useful when:
+   - A. it hides every detail automatically
+   - B. it performs a clear transformation ✅
+   - C. it modifies as many things as possible
+   - D. it avoids naming inputs and outputs
 
-- `applyDiscount(...)`
+2. Which is the better transformation question?
+   - A. “Can you just handle this?”
+   - B. “What goes in, what comes out, and what changes?” ✅
+   - C. “Can you make it more magical?”
+   - D. “Can you hide all the steps?”
 
-instead of:
-
-- `price * (1 - percent / 100)`
-
-That difference is small in size, but big in readability.
-
-## Common mistake
-
-Making a function do too many jobs at once.
-
-Trouble signs:
-- it calculates something **and** updates the UI
-- it depends on hidden global state
-- its name is vague, like `handleStuff()` or `processThing()`
-- you cannot explain its purpose in one sentence
-
-A good first heuristic:
-
-A function should usually have:
-- a clear name
-- a narrow purpose
-- obvious inputs
-- a predictable output or effect
-
-Not every function has to be tiny.
-But every function should be understandable.
-
-## TinyLab / demo
-
-Use the interactive TinyLab in:
-
-`lessons/tinylabs/003-functions-machine.html`
-
-This lab is about the basic function pattern:
-
-- **input**
-- **operation**
-- **output**
-
-What to look for:
-- the input changes
-- the selected function changes
-- the output changes accordingly
-- the same input can produce different outputs depending on the function
-
-Prompts:
-- If the input is `8` and the function is `double`, what should come out?
-- If the input is `100` and the function is `discount 20%`, what should come out?
-- Why is `clamp to max 50` still a function even though it does not always transform the input dramatically?
-- Which part is the state, and which part is the function?
-
-## Where we'll use it soon
-
-Immediately in event handlers, filters, validation, pricing rules, API transforms, and UI updates.
-
-Very soon, functions will become the main building blocks for how we organize thought in code:
-small units we can test, combine, swap, debug, and trust.
+## Next connection
+Tomorrow is **Side Effects**.
+Functions help us describe transformations. Side effects show where those transformations touch the outside world.
