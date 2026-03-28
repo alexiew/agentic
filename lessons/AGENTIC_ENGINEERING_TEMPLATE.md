@@ -104,24 +104,73 @@ Default quiz behavior:
 
 ---
 
-## TinyLab standard
+## TinyLab rubric
+
+Reference-quality TinyLabs already exist in this project:
+- **State**
+- **Abstraction**
+
+These are the calibration artifacts for interaction level, clarity, and learning feel.
 
 A TinyLab only counts if the user can **do something** and **observe a result**.
 
-### Good TinyLabs
+### Required properties
+- interactive, not passive
+- small enough to complete quickly
+- centered on one core concept
+- visible cause → effect relationship
+- allows the user to test a prediction
+- gives immediate feedback through system behavior
+- teaches through interaction, not extra explanation
+
+### Strong TinyLab patterns
 - buttons
 - toggles
 - counters
 - branching outcomes
-- input → output
+- constrained state changes
 - compare A vs B
+- input → output
 - change one rule and observe what happens
+- reset and try again
+
+### Completion standard
+A TinyLab is complete when the user can:
+1. interact with the mechanism
+2. see behavior change
+3. connect that change to the lesson concept
+
+### TinyLab design rule
+A TinyLab should feel like a **tiny mechanism**, not an exercise sheet.
+
+The learner should think:
+- “Oh, I see what changed.”
+- “That rule mattered.”
+- “That system behaves differently now.”
+
+Not:
+- “I read a prompt and thought about it.”
 
 ### Not enough on their own
 - journaling prompts
 - vague reflection
 - “think about an app you use”
 - conceptual questions without interaction
+- explanation disguised as interactivity
+
+### Preferred complexity level
+TinyLabs should be:
+- small
+- fast
+- concrete
+- slightly playful
+- mechanically clear
+
+They should **not** feel like mini-projects.
+They are learning instruments, not assignments.
+
+### Rebuild rule
+If a TinyLab does not reach the level of the **State** and **Abstraction** TinyLabs, it should be revised or replaced.
 
 ---
 
