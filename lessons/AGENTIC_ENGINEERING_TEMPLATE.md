@@ -267,6 +267,44 @@ Avoid:
 
 ---
 
+## Canonical curriculum shape
+
+# 21 Days of Agentic Engineering for Builders
+
+## Week 1 — Thinking in systems
+1. State
+2. Abstraction
+3. Functions and Transformations
+4. Side Effects
+5. Pipelines
+6. Data Shapes
+7. Inputs, Outputs, and Boundaries
+
+## Week 2 — Structuring software
+8. Invariants
+9. Modules
+10. Interfaces
+11. Validation
+12. Parsing vs Meaning
+13. Persistence and Event Flow
+14. Error Handling and Observability
+
+## Week 3 — Working with agents to build real software
+15. Specs vs Prompts
+16. Decomposition
+17. Contracts for Generated Code
+18. Reviewing Agent Output
+19. Debugging Agent-Built Systems
+20. Safe Iteration Loops
+21. Shipping Real Tools with Agents
+
+## Product working rule
+
+The curriculum should be dense, not padded.
+Every lesson should earn its place.
+If a concept is weak, merge it.
+If a lesson feels like filler, cut it.
+
 ## Core product principle
 
 This is not a traditional programming course.
