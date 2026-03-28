@@ -49,6 +49,7 @@ Default quiz behavior:
 - submit once all are answered
 - show explanations/feedback after submission
 - then unlock the lesson content
+- if the user gets 2 questions wrong, the next lesson is locked for 24 hours
 
 ---
 
