@@ -1,116 +1,80 @@
 # 012 — Parsing vs Meaning
 
-## Core idea
+## Previous lesson quiz
+1. Validation is about:
+   - A. accepting everything
+   - B. checking whether input is acceptable before trusting it ✅
+   - C. replacing modules
+   - D. choosing a framework
 
-Parsing turns raw input into a usable structure.
-Meaning is what that structure actually tells the system.
+2. Why does validation matter?
+   - A. It stops bad input from spreading through the system ✅
+   - B. It makes interfaces unnecessary
+   - C. It replaces persistence
+   - D. It guarantees perfect output
+
+## Title
+Parsing vs Meaning
+
+## Core idea
+Parsing means extracting structure.
+Meaning means understanding what that structure implies.
 
 These are related, but not the same.
 
 ## Why it matters
+Systems often parse something successfully and then act as if they fully understand it.
+That is where many mistakes begin.
 
-A lot of systems break because they successfully parse something and then act as if that means they understand it.
+Agents are especially prone to blurring these layers if the workflow is not clearly separated.
 
-But parsing only answers:
-- can I structurally read this?
+## In practice
+Examples:
+- a field can be parsed as a string, but still need interpretation
+- a category can be extracted, but still be too vague to drive filtering
+- a title can be readable, but still not tell you whether the tender is relevant
 
-Meaning answers:
-- what does this *actually imply*?
+Useful questions:
+- what did we successfully extract?
+- what still needs interpretation?
+- which assumptions are dangerous if we hide them?
 
-That distinction matters in scraping, APIs, config, forms, and especially LLM outputs.
-
-## Mental model
-
-Suppose you parse this:
-
-```js
-{
-  title: "Salus Altmark Holding gGmbH, Textile Vollversorgung",
-  category: "Dienstleistungen",
-  procedure: "Verhandlungsverfahren"
-}
-```
-
-Parsing succeeded.
-Great.
-
-But the next question is meaning:
-- is this relevant to our workflow?
-- is the category reliable enough to trust?
-- does “Dienstleistungen” hide textile relevance?
-
-So parsing gives structure.
-Interpretation gives significance.
-
-## Tiny example
-
-```js
-const parsed = {
-  amount: "0",
-  active: "false"
-};
-```
-
-You parsed the fields.
-But you do not yet know what they should mean in the system.
-
-Should `"0"` stay a string?
-Should `"false"` become a boolean?
-Should either one be considered missing?
-
-That is the layer after parsing.
-
-## Common mistake
-
-Treating parsed data as already normalized, trusted, and semantically clear.
-
-That leads to bugs like:
-- category labels being over-trusted
-- dates being structurally valid but semantically wrong
-- string booleans acting truthy
-- scraped text looking relevant but actually being noise
-
-## Agenting programming angle
-
-Coding agents are often fine at parsing logic.
-But they can blur the line between:
-- “I extracted this field”
-- and
-- “I correctly understood what this field means in the architecture”
-
-That is why prompts should often separate stages:
-- parse raw source
-- normalize types
-- interpret business meaning
-- classify relevance
-
-Each step deserves its own responsibility.
-
-## TinyLab / demo
-
-Use the interactive TinyLab in:
-
+## TinyLab
+Use:
 `lessons/tinylabs/012-parse-vs-meaning.html`
 
-What to notice:
-- a value can be parsed successfully and still remain ambiguous
-- structural success is not semantic clarity
-- separating these stages makes review easier
+What to do:
+- look at parsed structure
+- compare it with the meaning questions still left open
 
-Prompts:
-- What has been parsed here?
-- What still needs interpretation?
-- Which assumptions become dangerous if they stay hidden?
-- If an agent merges parsing and meaning into one blob, what do we lose?
+## Prompt your agent
+```text
+Separate this workflow into parsing and meaning.
+Show me:
+1. what is just structural extraction,
+2. what requires interpretation,
+3. where assumptions enter,
+4. and where classification should happen.
+```
 
-## Where we'll use it soon
+## Add to your instructions
+```text
+Separate parsing from interpretation. Do not assume extracted structure already carries correct meaning.
+```
 
-This matters in:
-- tender scraping
-- route params and form fields
-- config systems
-- agent-produced JSON or tool outputs
-- relevance filtering
+## Quick check
+1. Parsing is:
+   - A. extracting structure ✅
+   - B. fully understanding significance
+   - C. a side effect only
+   - D. a type of persistence
 
-Parsing gets data into the building.
-Meaning decides what room it belongs in.
+2. Why is the distinction important?
+   - A. Because structured data can still be semantically unclear ✅
+   - B. Because parsing replaces validation
+   - C. Because meaning is always obvious
+   - D. Because interfaces disappear
+
+## Next connection
+Next is **Persistence and Event Flow**.
+Once data has shape and meaning, the next questions are what survives and what triggers what over time.

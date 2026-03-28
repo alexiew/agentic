@@ -1,113 +1,81 @@
 # 010 — Interfaces
 
-## Core idea
+## Previous lesson quiz
+1. A module should primarily have:
+   - A. one clear responsibility ✅
+   - B. many mixed jobs
+   - C. no boundaries
+   - D. only UI code
 
+2. Why do modules help with agents?
+   - A. They reduce the chance of giant tangled generated code ✅
+   - B. They make prompts unnecessary
+   - C. They eliminate the need for testing
+   - D. They remove state from the system
+
+## Title
+Interfaces
+
+## Core idea
 An interface is the agreement between parts of a system.
 
-It says:
-- what one part may ask for
-- what another part promises to provide
-- what shape the handoff takes
+It defines what one part expects and what another part promises to provide.
 
 ## Why it matters
+You can have good modules and still have a messy system if the handoffs between them are vague.
 
-You can have clean functions and decent modules and still have a messy system if the agreements between parts are vague.
+Interfaces are what make software parts composable.
+They are also one of the highest-leverage tools for working well with coding agents.
 
-That is where interfaces come in.
+## In practice
+Examples:
+- a function signature
+- a route request/response shape
+- a parser output contract
+- a save function that guarantees a certain return shape
 
-A strong interface reduces accidental complexity because each part does not need to know the full internals of the others.
+Useful questions:
+- what does this part promise?
+- what does it need from others?
+- which assumptions are public and which are internal?
 
-For agenting programming, this is one of the highest-leverage concepts.
-If you can specify the interface clearly, a coding agent can often implement the inside safely.
-
-## Mental model
-
-A module is a room.
-An interface is the door.
-
-The point is not to hide everything.
-The point is to make the interaction controlled and understandable.
-
-For example:
-
-```js
-saveTender(tender)
-```
-
-That function is part of an interface.
-The caller should know:
-- what shape `tender` must have
-- what happens if it is invalid
-- what comes back
-- whether it mutates anything else
-
-That agreement matters more than the exact internal SQL or helper logic.
-
-## Tiny example
-
-Weak interface:
-
-```js
-handleData(x)
-```
-
-Strong interface:
-
-```js
-saveTender({ id, title, deadline, deepLink })
-```
-
-Now the contract is more visible.
-The rest of the system can depend on it with less fear.
-
-## Common mistake
-
-Thinking interfaces are only a TypeScript thing.
-
-Types can help express them, but the deeper concept is architectural.
-Even in plain JavaScript, you still have interfaces.
-Every boundary has one, whether you document it or not.
-
-Another mistake:
-changing interfaces casually.
-That creates ripple damage across the system.
-
-## Agenting programming angle
-
-If you want coding agents to be useful, define the interface before asking for the implementation.
-
-For example:
-- this function receives normalized tenders and returns saved row ids
-- this route accepts this JSON shape and returns this response shape
-- this parser must output records with these fields only
-
-That keeps the agent from inventing a different contract than the one the architecture needs.
-
-## TinyLab / demo
-
-Use the interactive TinyLab in:
-
+## TinyLab
+Use:
 `lessons/tinylabs/010-interface-contracts.html`
 
-What to notice:
-- weak interfaces create ambiguity
-- strong interfaces make composition easier
-- once the contract is visible, you can inspect implementation changes more confidently
+What to do:
+- compare a weak interface with a stronger one
+- see how the stronger contract improves composability
 
-Prompts:
-- What is this part promising to the rest of the system?
-- Which fields are part of the interface, and which are internal detail?
-- If a coding agent rewrote the internals, what must stay stable?
-- Which interface here would be most expensive to break?
+## Prompt your agent
+```text
+Define the interface for this feature before implementation.
+Show:
+1. input contract,
+2. output contract,
+3. required fields,
+4. failure shape,
+5. and what should stay internal.
+```
 
-## Where we'll use it soon
+## Add to your instructions
+```text
+Define interfaces explicitly before implementation. Preserve contracts unless a contract change is intentional.
+```
 
-Everywhere:
-- helper functions
-- modules
-- API routes
-- DB adapters
-- prompt output contracts
-- tool wrappers for coding agents
+## Quick check
+1. An interface is:
+   - A. the agreement between system parts ✅
+   - B. a deployment script
+   - C. a side effect
+   - D. a styling pattern
 
-Interfaces are one of the main reasons bigger systems can stay understandable instead of turning into soup.
+2. Why are interfaces important with agents?
+   - A. They reduce ambiguity and constrain the implementation correctly ✅
+   - B. They make modules unnecessary
+   - C. They replace abstractions
+   - D. They remove the need for prompts
+
+## Next connection
+Next is **Validation**.
+Once interfaces are clear, the next question is how to protect those boundaries from bad input.

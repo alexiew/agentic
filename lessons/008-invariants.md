@@ -1,122 +1,88 @@
 # 008 — Invariants
 
-## Core idea
+## Previous lesson quiz
+1. A boundary is:
+   - A. the edge of responsibility for a system part ✅
+   - B. a styling choice
+   - C. a type of database
+   - D. a deployment command
 
+2. Clear inputs and outputs help because they:
+   - A. remove all side effects
+   - B. make units easier to test and delegate ✅
+   - C. replace abstractions
+   - D. make validation unnecessary
+
+## Title
+Invariants
+
+## Core idea
 An invariant is something that must remain true.
 
-Not usually true.
-Not true on a good day.
+Not something that is usually true.
+Not something that is true when the system is lucky.
 
-**Must remain true.**
+Something that must remain true if the system is still behaving correctly.
 
 ## Why it matters
+Invariants are one of the fastest ways to judge whether a system is healthy.
 
-Invariants are one of the strongest tools for reasoning about systems.
-They tell you what the architecture is trying to protect.
+With coding agents, this matters even more. A generated solution can look convincing while silently violating what the system must preserve.
 
-And for agenting programming, they are gold.
-Because when a coding agent writes code, the fastest way to judge whether the code belongs in the system is to ask:
+If you know the invariant, you know what to check first.
 
-> Does it preserve the invariants?
-
-## Mental model
-
-State changes.
-Pipelines transform.
-Functions produce outputs.
-
-But if a system has no protected truths, it becomes mush.
-
-Examples of invariants:
-- every tender must have an identifier
+## In practice
+Examples:
+- every tender must have a stable identifier
 - every saved record must belong to a portal
-- a score must be between 0 and 100
-- a lesson index can only move forward by 1
-- a function that claims to be pure must not mutate shared state
+- every lesson unlock must depend on quiz completion
+- a function that claims to be pure must not change outside state
 
-These are architectural truths.
-They make the system coherent over time.
+Useful questions:
+- What must remain true here?
+- If this breaks, what deeper rule got violated?
+- Which invariant would catch the most expensive bug fastest?
 
-## Tiny example
-
-Suppose we store tenders.
-A possible invariant is:
-
-> Every tender must have a stable identifier and a source link.
-
-That means this is invalid:
-
-```js
-{ title: "Laundry service" }
-```
-
-And this is valid:
-
-```js
-{
-  identifier: "115224115",
-  title: "Textile Vollversorgung",
-  deepLink: "https://..."
-}
-```
-
-The invariant tells you what *must* be there before the record is trustworthy.
-
-## Common mistake
-
-Thinking invariants are the same thing as implementation details.
-
-They are not.
-
-Implementation detail:
-- a helper uses `Array.map`
-
-Invariant:
-- the output array contains only normalized objects with `id`, `title`, and `source`
-
-Agents can change implementation details freely.
-They should not violate invariants.
-
-## Agenting programming angle
-
-If you want good results from coding agents, name the invariants.
-
-Instead of saying:
-> add a feature
-
-Say things like:
-- every result must preserve the original source link
-- no stage may write to the DB before validation passes
-- every item in the returned list must include `id`, `title`, `status`
-- this function must stay pure
-
-That gives the model a spine.
-Without that spine, it can produce code that looks plausible but breaks system truth.
-
-## TinyLab / demo
-
-Use the interactive TinyLab in:
-
+## TinyLab
+Use:
 `lessons/tinylabs/008-invariants-checker.html`
 
+What to do:
+- inspect records that look almost right
+- see which ones still fail the invariant check
+
 What to notice:
-- some records pass because they preserve required truths
-- some fail even if they look almost correct
-- invariants make review faster because they replace vague taste with explicit checks
+- “almost correct” is often still wrong
+- invariants let you review software with much less hand-waving
 
-Prompts:
-- What must remain true here?
-- Which values are optional, and which are structural?
-- If an agent changed this code, what would you check first?
-- Which invariant would catch the most expensive bug?
+## Prompt your agent
+```text
+Before implementing this feature, identify the invariants.
+List:
+1. what must remain true,
+2. what data must always exist,
+3. what relationships must never break,
+4. and which invariant would be most important to test first.
+```
 
-## Where we'll use it soon
+## Add to your instructions
+```text
+When implementing or changing a feature, identify the invariants first and preserve them explicitly.
+```
 
-Directly in:
-- scraper normalization
-- API validation
-- lesson delivery state
-- prompt contracts for agents
-- code review of generated changes
+## Quick check
+1. An invariant is:
+   - A. something that must remain true ✅
+   - B. a temporary variable
+   - C. a UI element
+   - D. a naming preference
 
-Invariants are one of the bridges between abstract architecture and practical debugging.
+2. Why are invariants useful with coding agents?
+   - A. They help judge whether generated code preserved system truth ✅
+   - B. They remove the need for interfaces
+   - C. They replace pipelines
+   - D. They guarantee perfect output
+
+## Next connection
+Next is **Modules**.
+Once you know what must remain true, the next question is how to split the system into manageable parts.
