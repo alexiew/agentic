@@ -43,15 +43,26 @@ If the user does **not** answer the quiz, they do **not** move on to the next le
 
 The app should treat this as a hard progression gate, not an optional warm-up.
 
+Default quiz behavior:
+- 4 options per question
+- 2–3 questions total
+- submit once all are answered
+- show explanations/feedback after submission
+- then unlock the lesson content
+
 ---
 
 ## Section definitions
 
 ### 1. Previous lesson quiz
-- 2–3 short questions
+- 2–3 questions
+- multiple choice only
+- 4 options per question
 - concept-checking, not trivia
 - based on the immediately previous lesson
 - required to unlock the next lesson
+- all questions must be answered before progression
+- feedback appears after submission
 
 ### 2. Title
 - short, concrete concept name
