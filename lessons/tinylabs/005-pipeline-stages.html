@@ -1,0 +1,191 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>TinyLab 005 — Pipeline Stages</title>
+  <style>
+    :root {
+      color-scheme: light dark;
+      --bg: #0b1020;
+      --panel: #121933;
+      --muted: #9fb0d1;
+      --text: #eef3ff;
+      --accent: #7cc4ff;
+      --good: #8df0b0;
+      --bad: #ffb086;
+      --border: #2a3566;
+    }
+    body {
+      margin: 0;
+      font-family: ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.45;
+    }
+    .wrap {
+      max-width: 1100px;
+      margin: 0 auto;
+      padding: 24px;
+    }
+    h1, h2, h3 { margin: 0 0 12px; }
+    p { margin: 0 0 12px; color: var(--muted); }
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+      gap: 16px;
+      margin-top: 20px;
+    }
+    .card {
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 16px;
+      box-shadow: 0 8px 24px rgba(0,0,0,.18);
+    }
+    textarea {
+      width: 100%;
+      min-height: 120px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      padding: 12px;
+      font: inherit;
+      background: #0e1430;
+      color: var(--text);
+      box-sizing: border-box;
+      resize: vertical;
+    }
+    button {
+      border: 1px solid var(--border);
+      background: #16204a;
+      color: var(--text);
+      border-radius: 999px;
+      padding: 10px 14px;
+      font: inherit;
+      cursor: pointer;
+      margin-right: 8px;
+      margin-top: 8px;
+    }
+    button:hover { border-color: var(--accent); }
+    .stage-title { color: var(--accent); font-weight: 700; margin-bottom: 8px; }
+    pre {
+      white-space: pre-wrap;
+      word-break: break-word;
+      background: #0e1430;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 12px;
+      min-height: 120px;
+      margin: 0;
+      color: var(--text);
+    }
+    .note { font-size: 14px; }
+    .good { color: var(--good); }
+    .bad { color: var(--bad); }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <h1>TinyLab 005 — Pipeline Stages</h1>
+    <p>Prediction game: follow the same raw input through a small pipeline and notice where meaning changes, where noise gets removed, and where the final result becomes trustworthy.</p>
+
+    <div class="card">
+      <h2>Raw input</h2>
+      <p class="note">Format: <code>title | category | budget</code></p>
+      <textarea id="raw">Hospital textiles | healthcare | 120000
+Office chairs | furniture | 18000
+Laundry services | healthcare | 45000
+Printer toner | office | 9000</textarea>
+      <div>
+        <button id="runBtn">Run pipeline</button>
+        <button id="sampleBtn">Load another sample</button>
+      </div>
+    </div>
+
+    <div class="grid">
+      <div class="card">
+        <div class="stage-title">1. Parse</div>
+        <p>Turn messy text into structured objects.</p>
+        <pre id="parsed"></pre>
+      </div>
+      <div class="card">
+        <div class="stage-title">2. Filter</div>
+        <p>Keep only rows that match our current goal.</p>
+        <pre id="filtered"></pre>
+      </div>
+      <div class="card">
+        <div class="stage-title">3. Summarize</div>
+        <p>Make the final form smaller and easier to scan.</p>
+        <pre id="summaries"></pre>
+      </div>
+      <div class="card">
+        <div class="stage-title">4. Boundary check</div>
+        <p>This is where a real app would <span class="good">render</span>, <span class="good">save</span>, or <span class="good">send</span>. Keep that at the edge when you can.</p>
+        <pre id="boundary"></pre>
+      </div>
+    </div>
+
+    <div class="card" style="margin-top:16px;">
+      <h3>What to notice</h3>
+      <p>Ask yourself:</p>
+      <ul>
+        <li>Which stage first makes the data easier to reason about?</li>
+        <li>If the final answer is wrong, which stage should you inspect first?</li>
+        <li>Which stages are transformations, and which stage would touch the outside world?</li>
+      </ul>
+      <p class="note"><span class="bad">Anti-pattern:</span> one giant function that parses, filters, formats, and updates the UI all at once.</p>
+    </div>
+  </div>
+
+  <script>
+    const rawEl = document.getElementById('raw');
+    const parsedEl = document.getElementById('parsed');
+    const filteredEl = document.getElementById('filtered');
+    const summariesEl = document.getElementById('summaries');
+    const boundaryEl = document.getElementById('boundary');
+
+    function parseRow(line) {
+      const [title = '', category = '', budget = '0'] = line.split('|').map(part => part.trim());
+      return {
+        title,
+        category,
+        budget: Number(budget),
+      };
+    }
+
+    function isRelevant(row) {
+      return row.category === 'healthcare' || row.title.toLowerCase().includes('laundry');
+    }
+
+    function makeSummary(row) {
+      return `${row.title} — €${row.budget.toLocaleString()}`;
+    }
+
+    function run() {
+      const rawLines = rawEl.value
+        .split('\n')
+        .map(line => line.trim())
+        .filter(Boolean);
+
+      const parsed = rawLines.map(parseRow);
+      const filtered = parsed.filter(isRelevant);
+      const summaries = filtered.map(makeSummary);
+
+      parsedEl.textContent = JSON.stringify(parsed, null, 2);
+      filteredEl.textContent = JSON.stringify(filtered, null, 2);
+      summariesEl.textContent = summaries.join('\n') || '(nothing made it through this stage)';
+      boundaryEl.textContent = summaries.length
+        ? `render(${JSON.stringify(summaries, null, 2)})\n\nThis is the side-effect boundary.`
+        : 'No final output to render yet. That is useful information too.';
+    }
+
+    document.getElementById('runBtn').addEventListener('click', run);
+    document.getElementById('sampleBtn').addEventListener('click', () => {
+      rawEl.value = `Medical gloves | healthcare | 32000\nSchool desks | education | 28000\nHospital laundry | healthcare | 61000\nCoffee beans | office | 5000`;
+      run();
+    });
+
+    run();
+  </script>
+</body>
+</html>
