@@ -1,0 +1,176 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>TinyLab 018 — Review Lens</title>
+    <style>
+      :root {
+        color-scheme: dark;
+        --bg: #081018;
+        --panel: #101923;
+        --panel-2: #172331;
+        --text: #eef7ff;
+        --muted: #a7bacf;
+        --border: #2d3f52;
+        --good: #22c55e;
+        --warn: #f59e0b;
+        --bad: #f87171;
+      }
+      * { box-sizing: border-box; }
+      body { margin:0; font-family:Inter,ui-sans-serif,system-ui,sans-serif; background:linear-gradient(180deg,#03070b 0%,#081018 100%); color:var(--text); min-height:100vh; }
+      .wrap { max-width:1220px; margin:0 auto; padding:28px 20px 56px; }
+      .hero,.panel { background:rgba(16,25,35,.94); border:1px solid var(--border); border-radius:18px; padding:22px; }
+      .hero { margin-bottom:18px; }
+      p, li { color:var(--muted); line-height:1.55; }
+      h1,h2,h3,p { margin-top:0; }
+      .pill { display:inline-block; padding:4px 9px; border-radius:999px; background:rgba(245,158,11,.13); border:1px solid rgba(245,158,11,.28); color:#fde68a; font-size:.78rem; margin-right:8px; }
+      .grid { display:grid; grid-template-columns: .92fr 1.08fr; gap:18px; }
+      .lens-list { display:grid; gap:10px; }
+      label.lens { display:flex; gap:10px; align-items:flex-start; background:var(--panel-2); border:1px solid var(--border); border-radius:12px; padding:10px 12px; color:#dce7fa; }
+      .actions { display:flex; flex-wrap:wrap; gap:10px; margin-top:14px; }
+      button, select { appearance:none; border:1px solid var(--border); background:var(--panel-2); color:var(--text); border-radius:12px; padding:10px 14px; font:inherit; }
+      button { font-weight:600; cursor:pointer; }
+      button:hover { border-color:#7a8ea8; background:#223243; }
+      button.primary { background:#5b3a05; border-color:#d97706; color:#fffbeb; }
+      .stats { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:12px; margin-bottom:16px; }
+      .stat { background:var(--panel-2); border:1px solid var(--border); border-radius:14px; padding:14px; }
+      .stat-label { font-size:.76rem; text-transform:uppercase; letter-spacing:.06em; color:var(--muted); margin-bottom:6px; }
+      .stat-value { font-size:1.7rem; font-weight:700; color:white; }
+      .status-good { color:var(--good); }
+      .status-warn { color:var(--warn); }
+      .status-bad { color:var(--bad); }
+      .box, .log { background:#0b1320; border:1px solid #223244; border-radius:14px; padding:14px; }
+      .log { min-height:90px; white-space:pre-wrap; font-family:ui-monospace,SFMono-Regular,Menlo,monospace; font-size:.9rem; color:#dce7ff; }
+      .issue { background:var(--panel-2); border:1px solid var(--border); border-radius:12px; padding:12px; margin-bottom:10px; }
+      @media (max-width:960px) { .grid,.stats { grid-template-columns:1fr; } }
+    </style>
+  </head>
+  <body>
+    <div class="wrap">
+      <section class="hero">
+        <div class="pill">TinyLab 018</div>
+        <h1>Reviewing Agent Output — use the right lens first</h1>
+        <p>
+          A generated change landed. Pick the review lenses you’ll use, then see how many important problems you catch.
+          The lesson: not every line deserves equal attention.
+        </p>
+      </section>
+      <div class="grid">
+        <section class="panel">
+          <h2>1. Choose your review lens</h2>
+          <div class="box">
+            <strong>Change summary</strong>
+            <p style="margin-top:8px;">The agent added bulk discard for tenders, touched API routes, updated the UI table, and changed the persistence path.</p>
+          </div>
+          <div class="lens-list" id="lensList" style="margin-top:14px;"></div>
+          <div class="actions">
+            <button id="presetWeak">Load weak review</button>
+            <button id="presetStrong">Load structural review</button>
+            <button id="reviewBtn" class="primary">Run review</button>
+          </div>
+        </section>
+        <section class="panel">
+          <h2>2. Review result</h2>
+          <div class="stats">
+            <div class="stat"><div class="stat-label">Issues caught</div><div class="stat-value" id="caughtCount">0 / 5</div></div>
+            <div class="stat"><div class="stat-label">Review depth</div><div class="stat-value" id="depth">Shallow</div></div>
+            <div class="stat"><div class="stat-label">Miss risk</div><div class="stat-value" id="missRisk">High</div></div>
+          </div>
+          <h3>What your lenses reveal</h3>
+          <div id="issuesOut"></div>
+          <h3 style="margin-top:14px;">What this review style means</h3>
+          <div class="box" id="summaryOut"></div>
+          <h3 style="margin-top:14px;">Event log</h3>
+          <div class="log" id="log"></div>
+        </section>
+      </div>
+    </div>
+
+    <script>
+      const lenses = [
+        { id:'style', text:'Style / naming', catches:[] },
+        { id:'boundaries', text:'Boundaries moved?', catches:['ui-business-mix'] },
+        { id:'contract', text:'Contract drift?', catches:['response-shape'] },
+        { id:'invariants', text:'Invariant break?', catches:['missing-source-link'] },
+        { id:'side-effects', text:'Side effects worse?', catches:['db-write-on-open'] },
+        { id:'observability', text:'Observability weaker?', catches:['silent-failure'] },
+      ];
+      const issues = {
+        'ui-business-mix':'The UI component now directly decides persistence behavior instead of calling a boundary function.',
+        'response-shape':'The bulk action route now returns a different response shape than the client expects.',
+        'missing-source-link':'Saved records can now be created without preserving the original source link.',
+        'db-write-on-open':'Opening a tender row now mutates discard state as a side effect.',
+        'silent-failure':'The new bulk path swallows database errors instead of exposing them.',
+      };
+      const state = { selected: new Set(['style']) };
+      const lensListEl = document.getElementById('lensList');
+      const caughtCountEl = document.getElementById('caughtCount');
+      const depthEl = document.getElementById('depth');
+      const missRiskEl = document.getElementById('missRisk');
+      const issuesOutEl = document.getElementById('issuesOut');
+      const summaryOutEl = document.getElementById('summaryOut');
+      const logEl = document.getElementById('log');
+      function log(message) {
+        const stamp = new Date().toLocaleTimeString('en-GB');
+        logEl.textContent = `[${stamp}] ${message}\n` + logEl.textContent;
+      }
+      function renderLenses() {
+        lensListEl.innerHTML = '';
+        lenses.forEach((lens) => {
+          const label = document.createElement('label');
+          label.className = 'lens';
+          label.innerHTML = `<input type="checkbox" ${state.selected.has(lens.id) ? 'checked' : ''} data-id="${lens.id}" /> <span>${lens.text}</span>`;
+          lensListEl.appendChild(label);
+        });
+        lensListEl.querySelectorAll('input[type="checkbox"]').forEach((input) => {
+          input.addEventListener('change', (event) => {
+            const id = event.target.dataset.id;
+            if (event.target.checked) state.selected.add(id); else state.selected.delete(id);
+            evaluate();
+            log(`Changed review lens: ${id} -> ${event.target.checked}`);
+          });
+        });
+      }
+      function evaluate() {
+        const found = new Set();
+        lenses.filter((lens) => state.selected.has(lens.id)).forEach((lens) => lens.catches.forEach((issue) => found.add(issue)));
+        const total = Object.keys(issues).length;
+        caughtCountEl.textContent = `${found.size} / ${total}`;
+
+        let depth = 'Shallow';
+        let depthClass = 'status-bad';
+        let miss = 'High';
+        let missClass = 'status-bad';
+        if (found.size >= 4) { depth = 'Deep'; depthClass = 'status-good'; miss = 'Low'; missClass = 'status-good'; }
+        else if (found.size >= 2) { depth = 'Medium'; depthClass = 'status-warn'; miss = 'Medium'; missClass = 'status-warn'; }
+        depthEl.textContent = depth; depthEl.className = `stat-value ${depthClass}`;
+        missRiskEl.textContent = miss; missRiskEl.className = `stat-value ${missClass}`;
+
+        issuesOutEl.innerHTML = found.size
+          ? [...found].map((issue) => `<div class="issue"><strong>${issue}</strong><div style="margin-top:6px; color:var(--muted);">${issues[issue]}</div></div>`).join('')
+          : '<div class="box"><strong class="status-bad">Almost nothing important was checked.</strong><p style="margin-top:8px; color:var(--muted);">This is how generated code slips through review looking “fine.”</p></div>';
+
+        summaryOutEl.innerHTML = found.size >= 4
+          ? '<strong class="status-good">This is a structural review.</strong><p style="margin-top:8px; color:var(--muted);">You are checking architecture, contracts, invariants, side effects, and observability before drowning in line-by-line noise.</p>'
+          : found.size >= 2
+          ? '<strong class="status-warn">Better, but still incomplete.</strong><p style="margin-top:8px; color:var(--muted);">You caught some real issues, but not enough to trust the change yet.</p>'
+          : '<strong class="status-bad">This review style is too shallow.</strong><p style="margin-top:8px; color:var(--muted);">Style-only review misses the structural failure modes that matter most in agent-generated code.</p>';
+      }
+      function setPreset(kind) {
+        state.selected = kind === 'strong'
+          ? new Set(['boundaries','contract','invariants','side-effects','observability'])
+          : new Set(['style']);
+        renderLenses();
+        evaluate();
+        log(`Loaded ${kind} review preset.`);
+      }
+      document.getElementById('presetWeak').addEventListener('click', () => setPreset('weak'));
+      document.getElementById('presetStrong').addEventListener('click', () => setPreset('strong'));
+      document.getElementById('reviewBtn').addEventListener('click', () => { evaluate(); log('Ran structural review.'); });
+      renderLenses();
+      evaluate();
+      log('TinyLab ready. Use lenses that expose architectural drift, not just style.');
+    </script>
+  </body>
+</html>

@@ -45,7 +45,12 @@ Useful questions:
 
 ## TinyLab
 Use:
-`lessons/tinylabs/017-spec-vs-prompt.html`
+`lessons/tinylabs/015-spec-vs-prompt.html`
+
+What to do:
+- build an agent request by choosing prompt items and spec items
+- compare a weak request to a stronger one
+- watch drift risk change as constraints are added
 
 What to notice:
 - prompts create motion

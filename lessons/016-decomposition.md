@@ -43,7 +43,12 @@ Useful questions:
 
 ## TinyLab
 Use:
-`lessons/tinylabs/018-decomposition-cuts.html`
+`lessons/tinylabs/016-decomposition-cuts.html`
+
+What to do:
+- assign responsibilities to stages
+- compare a muddy cut with a cleaner decomposition
+- see how inspectability and safety change
 
 What to notice:
 - a bad cut creates muddy work

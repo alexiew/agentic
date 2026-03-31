@@ -50,6 +50,11 @@ Bad loop examples:
 Use:
 `lessons/tinylabs/020-iteration-loop.html`
 
+What to do:
+- build an iteration loop by choosing slice size, inspection timing, testing, and correction style
+- simulate the loop
+- compare a blind loop with a safe loop
+
 ## Prompt your agent
 ```text
 Help me structure this task as a safe iteration loop.

@@ -1,1 +1,192 @@
-<!doctype html><html lang="en"><head><meta charset="utf-8"/><meta name="viewport" content="width=device-width, initial-scale=1"/><title>TinyLab 019 — Debug Stage Hunt</title><style>:root{color-scheme:light dark;--bg:#0b1020;--panel:#121933;--text:#eef3ff;--border:#2a3566}body{margin:0;font-family:ui-sans-serif,system-ui,sans-serif;background:var(--bg);color:var(--text)}.wrap{max-width:1000px;margin:0 auto;padding:24px}.card{background:var(--panel);border:1px solid var(--border);border-radius:14px;padding:16px;margin-top:16px}pre{background:#0e1430;border:1px solid var(--border);border-radius:10px;padding:12px;white-space:pre-wrap}button{border:1px solid var(--border);background:#16204a;color:var(--text);border-radius:999px;padding:10px 14px;cursor:pointer;margin-right:8px}</style></head><body><div class="wrap"><h1>TinyLab 019 — Debug Stage Hunt</h1><div class="card"><button id="good">Healthy path</button><button id="bad">Broken path</button><pre id="out"></pre></div></div><script>const out=document.getElementById('out');document.getElementById('good').onclick=()=>out.textContent=['fetch listing -> OK','extract rows -> OK','normalize fields -> OK','filter -> OK','save -> OK'].join('\n');document.getElementById('bad').onclick=()=>out.textContent=['fetch listing -> OK','extract rows -> OK','normalize fields -> BROKEN date parsing','filter -> noisy because input is wrong','save -> technically succeeded'].join('\n');document.getElementById('bad').click();</script></body></html>
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>TinyLab 019 — Debug Stage Hunt</title>
+    <style>
+      :root {
+        color-scheme: dark;
+        --bg: #081018;
+        --panel: #101923;
+        --panel-2: #172331;
+        --text: #eef7ff;
+        --muted: #a7bacf;
+        --border: #2d3f52;
+        --good: #22c55e;
+        --warn: #f59e0b;
+        --bad: #f87171;
+      }
+      * { box-sizing: border-box; }
+      body { margin:0; font-family:Inter,ui-sans-serif,system-ui,sans-serif; background:linear-gradient(180deg,#03070b 0%,#081018 100%); color:var(--text); min-height:100vh; }
+      .wrap { max-width:1240px; margin:0 auto; padding:28px 20px 56px; }
+      .hero,.panel { background:rgba(16,25,35,.94); border:1px solid var(--border); border-radius:18px; padding:22px; }
+      .hero { margin-bottom:18px; }
+      p, li { color:var(--muted); line-height:1.55; }
+      h1,h2,h3,p { margin-top:0; }
+      .pill { display:inline-block; padding:4px 9px; border-radius:999px; background:rgba(248,113,113,.13); border:1px solid rgba(248,113,113,.28); color:#fecaca; font-size:.78rem; margin-right:8px; }
+      .grid { display:grid; grid-template-columns: .9fr 1.1fr; gap:18px; }
+      .actions { display:flex; flex-wrap:wrap; gap:10px; margin-bottom:14px; }
+      button { appearance:none; border:1px solid var(--border); background:var(--panel-2); color:var(--text); border-radius:12px; padding:10px 14px; font:inherit; font-weight:600; cursor:pointer; }
+      button:hover { border-color:#8397b3; background:#223243; }
+      button.primary { background:#5d1515; border-color:#b91c1c; color:#fee2e2; }
+      .stage-list { display:grid; gap:10px; }
+      .stage { background:var(--panel-2); border:1px solid var(--border); border-radius:14px; padding:12px; }
+      .stage-top { display:flex; justify-content:space-between; gap:10px; align-items:center; }
+      .stage button { padding:8px 12px; font-size:.92rem; }
+      .stats { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:12px; margin-bottom:16px; }
+      .stat { background:var(--panel-2); border:1px solid var(--border); border-radius:14px; padding:14px; }
+      .stat-label { font-size:.76rem; text-transform:uppercase; letter-spacing:.06em; color:var(--muted); margin-bottom:6px; }
+      .stat-value { font-size:1.7rem; font-weight:700; color:white; }
+      .status-good { color:var(--good); }
+      .status-warn { color:var(--warn); }
+      .status-bad { color:var(--bad); }
+      .box, .log { background:#0b1320; border:1px solid #223244; border-radius:14px; padding:14px; }
+      .log { min-height:90px; white-space:pre-wrap; font-family:ui-monospace,SFMono-Regular,Menlo,monospace; font-size:.9rem; color:#dce7ff; }
+      @media (max-width:960px) { .grid,.stats { grid-template-columns:1fr; } }
+    </style>
+  </head>
+  <body>
+    <div class="wrap">
+      <section class="hero">
+        <div class="pill">TinyLab 019</div>
+        <h1>Debugging Agent-Built Systems — find the first broken stage</h1>
+        <p>
+          Start from a symptom. Inspect stages one by one. The goal is not to find the loudest failure — it is to find
+          the earliest stage where reality first went wrong.
+        </p>
+      </section>
+      <div class="grid">
+        <section class="panel">
+          <h2>1. Investigate the pipeline</h2>
+          <div class="actions">
+            <button id="scenarioA">Scenario A</button>
+            <button id="scenarioB">Scenario B</button>
+            <button id="resetBtn" class="primary">Reset inspection</button>
+          </div>
+          <div class="box" id="symptomBox"></div>
+          <div class="stage-list" id="stageList" style="margin-top:14px;"></div>
+        </section>
+        <section class="panel">
+          <h2>2. What your debugging path tells you</h2>
+          <div class="stats">
+            <div class="stat"><div class="stat-label">Stages inspected</div><div class="stat-value" id="inspectedCount">0</div></div>
+            <div class="stat"><div class="stat-label">First broken stage</div><div class="stat-value" id="firstBroken">?</div></div>
+            <div class="stat"><div class="stat-label">Debug quality</div><div class="stat-value" id="quality">Unknown</div></div>
+          </div>
+          <h3>Inspection output</h3>
+          <div class="box" id="inspectionOut"></div>
+          <h3 style="margin-top:14px;">Diagnosis</h3>
+          <div class="box" id="diagnosisOut"></div>
+          <h3 style="margin-top:14px;">Event log</h3>
+          <div class="log" id="log"></div>
+        </section>
+      </div>
+    </div>
+
+    <script>
+      const scenarios = {
+        a: {
+          symptom: 'The UI shows tenders with “Unknown deadline” and the filter feels noisy.',
+          firstBroken: 'normalize',
+          stages: {
+            fetch: 'Fetched 32 rows from the portal. Raw HTML looks normal.',
+            extract: 'Extraction produced 32 records with title/date text from the page.',
+            normalize: 'Deadline parser failed on the portal date format. Invalid dates became null.',
+            filter: 'Filter received null deadlines and raw title strings, so noisy records slipped through.',
+            save: 'Persistence succeeded, but saved already-bad normalized data.',
+            render: 'UI is faithfully showing what it was given — which is already wrong.',
+          },
+        },
+        b: {
+          symptom: 'Bulk discard appears to work in the UI, but refreshing the page brings the rows back.',
+          firstBroken: 'save',
+          stages: {
+            fetch: 'Listing fetch is fine. The same rows are still present upstream.',
+            extract: 'Records are extracted correctly.',
+            normalize: 'Identifiers and source links are intact.',
+            filter: 'Filtering is unrelated here and appears normal.',
+            save: 'Bulk discard route returns success, but the DB write path never commits the change.',
+            render: 'The UI optimistically removed rows from local state, so it looked successful until refresh.',
+          },
+        },
+      };
+      const stageOrder = ['fetch', 'extract', 'normalize', 'filter', 'save', 'render'];
+      const stageLabels = {
+        fetch: 'Fetch', extract: 'Extract', normalize: 'Normalize', filter: 'Filter', save: 'Save', render: 'Render'
+      };
+      const state = { scenario: 'a', inspected: [] };
+      const symptomBoxEl = document.getElementById('symptomBox');
+      const stageListEl = document.getElementById('stageList');
+      const inspectedCountEl = document.getElementById('inspectedCount');
+      const firstBrokenEl = document.getElementById('firstBroken');
+      const qualityEl = document.getElementById('quality');
+      const inspectionOutEl = document.getElementById('inspectionOut');
+      const diagnosisOutEl = document.getElementById('diagnosisOut');
+      const logEl = document.getElementById('log');
+      function log(message) {
+        const stamp = new Date().toLocaleTimeString('en-GB');
+        logEl.textContent = `[${stamp}] ${message}\n` + logEl.textContent;
+      }
+      function renderStages() {
+        stageListEl.innerHTML = '';
+        stageOrder.forEach((stage) => {
+          const item = document.createElement('div');
+          item.className = 'stage';
+          item.innerHTML = `<div class="stage-top"><strong>${stageLabels[stage]}</strong><button data-stage="${stage}">Inspect</button></div>`;
+          stageListEl.appendChild(item);
+        });
+        stageListEl.querySelectorAll('button[data-stage]').forEach((button) => {
+          button.addEventListener('click', () => inspectStage(button.dataset.stage));
+        });
+      }
+      function inspectStage(stage) {
+        if (!state.inspected.includes(stage)) state.inspected.push(stage);
+        const scenario = scenarios[state.scenario];
+        inspectionOutEl.innerHTML = `<strong>${stageLabels[stage]}</strong><p style="margin-top:8px; color:var(--muted);">${scenario.stages[stage]}</p>`;
+        evaluate();
+        log(`Inspected ${stageLabels[stage]}.`);
+      }
+      function evaluate() {
+        const scenario = scenarios[state.scenario];
+        inspectedCountEl.textContent = String(state.inspected.length);
+        const found = state.inspected.includes(scenario.firstBroken);
+        firstBrokenEl.textContent = found ? stageLabels[scenario.firstBroken] : '?';
+        let quality = 'Unknown';
+        let qualityClass = '';
+        if (found) {
+          const firstIndex = stageOrder.indexOf(scenario.firstBroken);
+          const unnecessary = state.inspected.filter((stage) => stageOrder.indexOf(stage) > firstIndex).length;
+          if (unnecessary === 0) {
+            quality = 'Strong'; qualityClass = 'status-good';
+            diagnosisOutEl.innerHTML = `<strong class="status-good">You found the earliest bad stage.</strong><p style="margin-top:8px; color:var(--muted);">Now you can fix the system where it first diverges, instead of blaming downstream symptoms.</p>`;
+          } else {
+            quality = 'Okay'; qualityClass = 'status-warn';
+            diagnosisOutEl.innerHTML = `<strong class="status-warn">You found the cause, but you spent time downstream first.</strong><p style="margin-top:8px; color:var(--muted);">That is still recoverable — but the best debugging path checks earlier boundaries sooner.</p>`;
+          }
+        } else if (state.inspected.length >= 3) {
+          quality = 'Wandering'; qualityClass = 'status-bad';
+          diagnosisOutEl.innerHTML = `<strong class="status-bad">You are still debugging by symptom.</strong><p style="margin-top:8px; color:var(--muted);">Ask: what is the last stage that should still be trustworthy?</p>`;
+        } else {
+          diagnosisOutEl.innerHTML = '<strong>Start with evidence.</strong><p style="margin-top:8px; color:var(--muted);">Inspect stages in order until you see where reality first stops matching expectation.</p>';
+        }
+        qualityEl.textContent = quality;
+        qualityEl.className = `stat-value ${qualityClass}`;
+      }
+      function loadScenario(id) {
+        state.scenario = id;
+        state.inspected = [];
+        symptomBoxEl.innerHTML = `<strong>Observed symptom</strong><p style="margin-top:8px; color:var(--muted);">${scenarios[id].symptom}</p>`;
+        inspectionOutEl.innerHTML = 'No stage inspected yet.';
+        renderStages();
+        evaluate();
+        log(`Loaded scenario ${id.toUpperCase()}.`);
+      }
+      document.getElementById('scenarioA').addEventListener('click', () => loadScenario('a'));
+      document.getElementById('scenarioB').addEventListener('click', () => loadScenario('b'));
+      document.getElementById('resetBtn').addEventListener('click', () => loadScenario(state.scenario));
+      loadScenario('a');
+      log('TinyLab ready. Do not jump to the loudest symptom. Find the earliest stage where the system became wrong.');
+    </script>
+  </body>
+</html>

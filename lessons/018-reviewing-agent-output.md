@@ -34,7 +34,12 @@ Review questions:
 
 ## TinyLab
 Use:
-`lessons/tinylabs/020-review-lens.html`
+`lessons/tinylabs/018-review-lens.html`
+
+What to do:
+- pick review lenses before reading the change as a wall of code
+- run the review and see which structural issues you catch
+- compare shallow review to architectural review
 
 ## Prompt your agent
 ```text

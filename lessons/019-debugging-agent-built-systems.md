@@ -36,6 +36,11 @@ Useful debugging questions:
 Use:
 `lessons/tinylabs/019-debug-stage-hunt.html`
 
+What to do:
+- start from a symptom
+- inspect stages one by one
+- try to find the first broken stage before wandering too far downstream
+
 ## Prompt your agent
 ```text
 Help me debug this system by stages.

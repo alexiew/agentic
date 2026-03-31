@@ -41,7 +41,12 @@ Useful questions:
 
 ## TinyLab
 Use:
-`lessons/tinylabs/019-generated-code-contracts.html`
+`lessons/tinylabs/017-generated-code-contracts.html`
+
+What to do:
+- choose the contract clauses that matter
+- test different generated changes against that contract
+- watch how weak contracts let dangerous changes slide through
 
 ## Prompt your agent
 ```text
