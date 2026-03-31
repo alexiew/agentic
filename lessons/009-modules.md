@@ -47,12 +47,14 @@ Use:
 `lessons/tinylabs/009-module-splitter.html`
 
 What to do:
-- compare a blob design with a split modular design
-- see which version is easier to inspect and change
+- assign responsibilities to different modules
+- try the blob, messy, and cleaner presets
+- run change requests and watch the blast radius change
 
 What to notice:
-- modularity is about responsibility, not just file count
-- the best split reduces mental load
+- modularity is about responsibility, not file count
+- a good split keeps one change from touching unrelated modules
+- agent-friendly structure means smaller, clearer ownership boundaries
 
 ## Prompt your agent
 ```text

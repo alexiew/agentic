@@ -1,40 +1,464 @@
 <!doctype html>
 <html lang="en">
-<head>
-  <meta charset="utf-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1" />
-  <title>TinyLab 010 — Interfaces</title>
-  <style>
-    :root { color-scheme: light dark; --bg:#0b1020; --panel:#121933; --muted:#9fb0d1; --text:#eef3ff; --accent:#7cc4ff; --border:#2a3566; }
-    body { margin:0; font-family:ui-sans-serif,system-ui,sans-serif; background:var(--bg); color:var(--text); }
-    .wrap { max-width:1100px; margin:0 auto; padding:24px; }
-    .grid { display:grid; gap:16px; grid-template-columns:repeat(auto-fit,minmax(280px,1fr)); }
-    .card { background:var(--panel); border:1px solid var(--border); border-radius:14px; padding:16px; }
-    pre { background:#0e1430; border:1px solid var(--border); border-radius:10px; padding:12px; white-space:pre-wrap; }
-    p { color:var(--muted); }
-  </style>
-</head>
-<body>
-<div class="wrap">
-  <h1>TinyLab 010 — Interfaces</h1>
-  <p>Compare a weak agreement with a strong agreement between system parts.</p>
-  <div class="grid">
-    <div class="card">
-      <h2>Weak interface</h2>
-      <pre>handleData(x)</pre>
-      <p>What is x? What comes back? What is required? What is preserved?</p>
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>TinyLab 010 — Interface Contracts</title>
+    <style>
+      :root {
+        color-scheme: dark;
+        --bg: #0a0d16;
+        --panel: #121826;
+        --panel-2: #1a2335;
+        --text: #eef2ff;
+        --muted: #a7b0c9;
+        --border: #2f3a57;
+        --accent: #8b5cf6;
+        --good: #22c55e;
+        --warn: #f59e0b;
+        --bad: #f87171;
+      }
+      * { box-sizing: border-box; }
+      body {
+        margin: 0;
+        font-family: Inter, ui-sans-serif, system-ui, sans-serif;
+        background: linear-gradient(180deg, #05070d 0%, #0f172a 100%);
+        color: var(--text);
+        min-height: 100vh;
+      }
+      .wrap {
+        max-width: 1220px;
+        margin: 0 auto;
+        padding: 28px 20px 56px;
+      }
+      .hero, .panel {
+        background: rgba(18, 24, 38, 0.92);
+        border: 1px solid var(--border);
+        border-radius: 18px;
+        padding: 22px;
+      }
+      .hero { margin-bottom: 18px; }
+      h1, h2, h3, p { margin-top: 0; }
+      h1 { font-size: 1.9rem; margin-bottom: 8px; }
+      p, li { color: var(--muted); line-height: 1.55; }
+      .pill {
+        display: inline-block;
+        padding: 4px 9px;
+        border-radius: 999px;
+        background: rgba(139, 92, 246, 0.14);
+        border: 1px solid rgba(139, 92, 246, 0.28);
+        color: #e9d5ff;
+        font-size: 0.78rem;
+        margin-right: 8px;
+      }
+      .grid {
+        display: grid;
+        grid-template-columns: 0.92fr 1.08fr;
+        gap: 18px;
+      }
+      .controls {
+        display: grid;
+        gap: 14px;
+      }
+      .control-group {
+        background: var(--panel-2);
+        border: 1px solid var(--border);
+        border-radius: 14px;
+        padding: 14px;
+      }
+      .control-title {
+        font-weight: 700;
+        color: white;
+        margin-bottom: 10px;
+      }
+      .choice-list {
+        display: grid;
+        gap: 8px;
+      }
+      label.choice {
+        display: flex;
+        gap: 10px;
+        align-items: flex-start;
+        background: #121b2c;
+        border: 1px solid #2a3550;
+        border-radius: 12px;
+        padding: 10px 12px;
+        color: #dbe4ff;
+      }
+      input[type="radio"] { margin-top: 3px; }
+      .subtle { font-size: 0.9rem; color: var(--muted); }
+      .actions {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 10px;
+      }
+      button {
+        appearance: none;
+        border: 1px solid var(--border);
+        background: var(--panel-2);
+        color: var(--text);
+        border-radius: 12px;
+        padding: 10px 14px;
+        font: inherit;
+        font-weight: 600;
+        cursor: pointer;
+      }
+      button:hover { border-color: #6d7da8; background: #22304a; }
+      button.primary { background: #4c1d95; border-color: #7c3aed; color: #f3e8ff; }
+      button.good { background: #123826; border-color: #166534; color: #dcfce7; }
+      .summary-row {
+        display: grid;
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+        gap: 12px;
+        margin-bottom: 16px;
+      }
+      .stat {
+        background: var(--panel-2);
+        border: 1px solid var(--border);
+        border-radius: 14px;
+        padding: 14px;
+      }
+      .stat-label {
+        font-size: 0.76rem;
+        text-transform: uppercase;
+        letter-spacing: 0.06em;
+        color: var(--muted);
+        margin-bottom: 6px;
+      }
+      .stat-value {
+        font-size: 1.7rem;
+        font-weight: 700;
+        color: white;
+      }
+      .status-good { color: var(--good); }
+      .status-warn { color: var(--warn); }
+      .status-bad { color: var(--bad); }
+      .code, .log {
+        background: #0d1422;
+        border: 1px solid #26314b;
+        border-radius: 14px;
+        padding: 14px;
+        font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+        white-space: pre-wrap;
+      }
+      .log {
+        min-height: 92px;
+        font-size: 0.9rem;
+        color: #dce6ff;
+      }
+      .consumer-grid {
+        display: grid;
+        gap: 12px;
+      }
+      .consumer {
+        background: var(--panel-2);
+        border: 1px solid var(--border);
+        border-radius: 14px;
+        padding: 14px;
+      }
+      .consumer.pass { border-color: rgba(34, 197, 94, 0.45); }
+      .consumer.warn { border-color: rgba(245, 158, 11, 0.55); }
+      .consumer.fail { border-color: rgba(248, 113, 113, 0.65); }
+      .consumer-name {
+        font-weight: 700;
+        color: white;
+        margin-bottom: 6px;
+      }
+      .callout {
+        margin-top: 16px;
+        background: #0d1422;
+        border: 1px solid #26314b;
+        border-radius: 14px;
+        padding: 14px;
+      }
+      @media (max-width: 960px) {
+        .grid { grid-template-columns: 1fr; }
+        .summary-row { grid-template-columns: 1fr; }
+      }
+    </style>
+  </head>
+  <body>
+    <div class="wrap">
+      <section class="hero">
+        <div class="pill">TinyLab 010</div>
+        <h1>Interface Contracts — turn ambiguity into compatibility</h1>
+        <p>
+          Build an interface for <code>saveTender(...)</code>. Then watch how three different consumers react.
+          Strong interfaces are not just “nicer.” They stop downstream surprises.
+        </p>
+      </section>
+
+      <div class="grid">
+        <section class="panel">
+          <h2>1. Build the contract</h2>
+          <div class="controls">
+            <div class="control-group">
+              <div class="control-title">Input contract</div>
+              <div class="choice-list">
+                <label class="choice"><input type="radio" name="input" value="any" /> <span><strong>Anything goes</strong><br><span class="subtle">The caller passes whatever shape it has.</span></span></label>
+                <label class="choice"><input type="radio" name="input" value="partial" /> <span><strong>Partial tender object</strong><br><span class="subtle">Usually an object, but required fields are vague.</span></span></label>
+                <label class="choice"><input type="radio" name="input" value="strict" checked /> <span><strong>Strict TenderInput</strong><br><span class="subtle">Requires <code>identifier</code>, <code>title</code>, and <code>deepLink</code>.</span></span></label>
+              </div>
+            </div>
+
+            <div class="control-group">
+              <div class="control-title">Failure shape</div>
+              <div class="choice-list">
+                <label class="choice"><input type="radio" name="failure" value="throws" /> <span><strong>Throws unpredictably</strong><br><span class="subtle">Errors bubble out in ad hoc ways.</span></span></label>
+                <label class="choice"><input type="radio" name="failure" value="boolean" /> <span><strong>Returns true/false</strong><br><span class="subtle">The caller knows success, but not why failure happened.</span></span></label>
+                <label class="choice"><input type="radio" name="failure" value="structured" checked /> <span><strong>Structured result</strong><br><span class="subtle">Returns <code>{ ok, id?, error? }</code> with explicit failure reasons.</span></span></label>
+              </div>
+            </div>
+
+            <div class="control-group">
+              <div class="control-title">Success output</div>
+              <div class="choice-list">
+                <label class="choice"><input type="radio" name="output" value="mixed" /> <span><strong>Mixed / unstable</strong><br><span class="subtle">Sometimes returns a record, sometimes a boolean, sometimes nothing.</span></span></label>
+                <label class="choice"><input type="radio" name="output" value="saved" /> <span><strong>Just success state</strong><br><span class="subtle">Returns whether the save worked, but not the record id.</span></span></label>
+                <label class="choice"><input type="radio" name="output" value="id" checked /> <span><strong>Success + stable id</strong><br><span class="subtle">Returns enough information for downstream consumers to continue.</span></span></label>
+              </div>
+            </div>
+
+            <div class="actions">
+              <button id="presetWeak">Load weak contract</button>
+              <button id="presetMedium">Load medium contract</button>
+              <button id="presetStrong" class="good">Load strong contract</button>
+              <button id="runChecks" class="primary">Run compatibility check</button>
+            </div>
+          </div>
+        </section>
+
+        <section class="panel">
+          <h2>2. See what this contract buys you</h2>
+
+          <div class="summary-row">
+            <div class="stat">
+              <div class="stat-label">Passing consumers</div>
+              <div class="stat-value" id="passCount">0 / 3</div>
+            </div>
+            <div class="stat">
+              <div class="stat-label">Ambiguity level</div>
+              <div class="stat-value" id="ambiguity">High</div>
+            </div>
+            <div class="stat">
+              <div class="stat-label">Agent implementation risk</div>
+              <div class="stat-value" id="risk">High</div>
+            </div>
+          </div>
+
+          <h3>Current contract</h3>
+          <div class="code" id="contractView"></div>
+
+          <h3 style="margin-top:16px;">Consumer results</h3>
+          <div class="consumer-grid" id="consumerGrid"></div>
+
+          <div class="callout" id="callout"></div>
+
+          <h3 style="margin-top:16px;">Event log</h3>
+          <div class="log" id="log"></div>
+        </section>
+      </div>
     </div>
-    <div class="card">
-      <h2>Stronger interface</h2>
-      <pre>saveTender({
-  identifier,
-  title,
-  deadline,
-  deepLink
-}) -> { saved: true, id }</pre>
-      <p>The agreement is visible. An agent can implement the inside while keeping the contract stable.</p>
-    </div>
-  </div>
-</div>
-</body>
+
+    <script>
+      const consumers = [
+        {
+          id: 'form',
+          name: 'Upload form',
+          needs: 'When a field is missing, show a useful message instead of crashing.',
+          test(contract) {
+            if (contract.input === 'any') {
+              return { status: 'fail', reason: 'The form cannot know what fields are actually required.' };
+            }
+            if (contract.failure === 'throws') {
+              return { status: 'fail', reason: 'A thrown error gives the UI no stable failure shape to render.' };
+            }
+            if (contract.failure === 'boolean') {
+              return { status: 'warn', reason: 'The form can detect failure, but it still lacks a useful reason to show the user.' };
+            }
+            return { status: 'pass', reason: 'The form gets a clear boundary and a structured failure message.' };
+          },
+        },
+        {
+          id: 'dedupe',
+          name: 'Deduper',
+          needs: 'After saving, attach the stable record id to a dedupe ledger.',
+          test(contract) {
+            if (contract.output !== 'id') {
+              return { status: 'fail', reason: 'Without a stable id, the deduper cannot chain the next step safely.' };
+            }
+            if (contract.input === 'any') {
+              return { status: 'warn', reason: 'It may work, but the deduper is trusting a fuzzy input boundary.' };
+            }
+            return { status: 'pass', reason: 'The deduper gets the stable id it needs from a predictable contract.' };
+          },
+        },
+        {
+          id: 'worker',
+          name: 'Retry worker',
+          needs: 'Batch jobs should handle failure without exploding the whole run.',
+          test(contract) {
+            if (contract.failure === 'throws') {
+              return { status: 'fail', reason: 'Thrown errors force special handling and make batch behavior brittle.' };
+            }
+            if (contract.failure === 'boolean') {
+              return { status: 'warn', reason: 'The worker can continue, but it does not know why a save failed.' };
+            }
+            if (contract.output === 'mixed') {
+              return { status: 'warn', reason: 'Failure handling is better, but success output is still inconsistent.' };
+            }
+            return { status: 'pass', reason: 'The worker can branch on a structured result and keep the run stable.' };
+          },
+        },
+      ];
+
+      const state = {
+        input: 'strict',
+        failure: 'structured',
+        output: 'id',
+      };
+
+      const passCountEl = document.getElementById('passCount');
+      const ambiguityEl = document.getElementById('ambiguity');
+      const riskEl = document.getElementById('risk');
+      const contractViewEl = document.getElementById('contractView');
+      const consumerGridEl = document.getElementById('consumerGrid');
+      const calloutEl = document.getElementById('callout');
+      const logEl = document.getElementById('log');
+
+      function log(message) {
+        const stamp = new Date().toLocaleTimeString('en-GB');
+        logEl.textContent = `[${stamp}] ${message}\n` + logEl.textContent;
+      }
+
+      function contractCode() {
+        const inputLine = {
+          any: 'input: any',
+          partial: 'input: { identifier?, title?, deepLink? }',
+          strict: 'input: { identifier: string, title: string, deepLink: string }',
+        }[state.input];
+
+        const failureLine = {
+          throws: 'failure: throws Error',
+          boolean: 'failure: returns false',
+          structured: 'failure: returns { ok: false, error: string }',
+        }[state.failure];
+
+        const successLine = {
+          mixed: 'success: maybe true / maybe record / maybe undefined',
+          saved: 'success: { ok: true }',
+          id: 'success: { ok: true, id: string }',
+        }[state.output];
+
+        return `saveTender(${inputLine})\n${failureLine}\n${successLine}`;
+      }
+
+      function evaluate() {
+        const results = consumers.map((consumer) => ({
+          consumer,
+          result: consumer.test(state),
+        }));
+
+        const passCount = results.filter(({ result }) => result.status === 'pass').length;
+        const warnCount = results.filter(({ result }) => result.status === 'warn').length;
+
+        passCountEl.textContent = `${passCount} / ${consumers.length}`;
+
+        let ambiguity = 'Low';
+        let ambiguityClass = 'status-good';
+        if (state.input === 'any' || state.output === 'mixed' || state.failure === 'throws') {
+          ambiguity = 'High';
+          ambiguityClass = 'status-bad';
+        } else if (state.input === 'partial' || state.output === 'saved' || state.failure === 'boolean') {
+          ambiguity = 'Medium';
+          ambiguityClass = 'status-warn';
+        }
+
+        ambiguityEl.textContent = ambiguity;
+        ambiguityEl.className = `stat-value ${ambiguityClass}`;
+
+        let risk = 'Low';
+        let riskClass = 'status-good';
+        if (passCount <= 1) {
+          risk = 'High';
+          riskClass = 'status-bad';
+        } else if (warnCount >= 1 || passCount === 2) {
+          risk = 'Medium';
+          riskClass = 'status-warn';
+        }
+
+        riskEl.textContent = risk;
+        riskEl.className = `stat-value ${riskClass}`;
+
+        contractViewEl.textContent = contractCode();
+
+        consumerGridEl.innerHTML = '';
+        results.forEach(({ consumer, result }) => {
+          const card = document.createElement('div');
+          card.className = `consumer ${result.status === 'pass' ? 'pass' : result.status === 'warn' ? 'warn' : 'fail'}`;
+          card.innerHTML = `
+            <div class="consumer-name">${consumer.name}</div>
+            <div><strong>Needs:</strong> ${consumer.needs}</div>
+            <div style="margin-top:8px;"><strong class="status-${result.status === 'pass' ? 'good' : result.status === 'warn' ? 'warn' : 'bad'}">${result.status.toUpperCase()}</strong></div>
+            <div style="margin-top:6px;">${result.reason}</div>
+          `;
+          consumerGridEl.appendChild(card);
+        });
+
+        if (passCount === consumers.length) {
+          calloutEl.innerHTML = '<strong class="status-good">This is the point of interfaces.</strong><p>You are not just describing a function. You are reducing surprises for every downstream user of that function — human or agent.</p>';
+        } else if (passCount === 0) {
+          calloutEl.innerHTML = '<strong class="status-bad">This contract is guesswork.</strong><p>The implementation might “work,” but every caller is filling in the blanks differently. That is how systems become brittle.</p>';
+        } else {
+          calloutEl.innerHTML = '<strong class="status-warn">Some ambiguity remains.</strong><p>The interface is improving, but at least one consumer still has to guess. Keep tightening the contract until callers can rely on it.</p>';
+        }
+      }
+
+      function syncFromInputs() {
+        state.input = document.querySelector('input[name="input"]:checked').value;
+        state.failure = document.querySelector('input[name="failure"]:checked').value;
+        state.output = document.querySelector('input[name="output"]:checked').value;
+      }
+
+      function setPreset(kind) {
+        const config = {
+          weak: { input: 'any', failure: 'throws', output: 'mixed' },
+          medium: { input: 'partial', failure: 'boolean', output: 'saved' },
+          strong: { input: 'strict', failure: 'structured', output: 'id' },
+        }[kind];
+
+        state.input = config.input;
+        state.failure = config.failure;
+        state.output = config.output;
+
+        document.querySelector(`input[name="input"][value="${state.input}"]`).checked = true;
+        document.querySelector(`input[name="failure"][value="${state.failure}"]`).checked = true;
+        document.querySelector(`input[name="output"][value="${state.output}"]`).checked = true;
+
+        evaluate();
+        log(`Loaded ${kind} contract preset.`);
+      }
+
+      document.querySelectorAll('input[type="radio"]').forEach((input) => {
+        input.addEventListener('change', () => {
+          syncFromInputs();
+          evaluate();
+          log(`Changed ${input.name} to ${input.value}.`);
+        });
+      });
+
+      document.getElementById('runChecks').addEventListener('click', () => {
+        syncFromInputs();
+        evaluate();
+        log('Ran compatibility check across all consumers.');
+      });
+
+      document.getElementById('presetWeak').addEventListener('click', () => setPreset('weak'));
+      document.getElementById('presetMedium').addEventListener('click', () => setPreset('medium'));
+      document.getElementById('presetStrong').addEventListener('click', () => setPreset('strong'));
+
+      evaluate();
+      log('TinyLab ready. Tighten the contract until downstream consumers stop guessing.');
+    </script>
+  </body>
 </html>

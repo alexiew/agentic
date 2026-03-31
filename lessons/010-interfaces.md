@@ -44,8 +44,14 @@ Use:
 `lessons/tinylabs/010-interface-contracts.html`
 
 What to do:
-- compare a weak interface with a stronger one
-- see how the stronger contract improves composability
+- build the contract for `saveTender(...)`
+- change the input, failure, and success shapes
+- run the compatibility check and watch which consumers break or stabilize
+
+What to notice:
+- vague interfaces force downstream guessing
+- structured failure and stable success output make systems easier to compose
+- a good interface reduces both human ambiguity and agent implementation drift
 
 ## Prompt your agent
 ```text

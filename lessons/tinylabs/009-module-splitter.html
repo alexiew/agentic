@@ -1,42 +1,656 @@
 <!doctype html>
 <html lang="en">
-<head>
-  <meta charset="utf-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1" />
-  <title>TinyLab 009 — Modules</title>
-  <style>
-    :root { color-scheme: light dark; --bg:#0b1020; --panel:#121933; --muted:#9fb0d1; --text:#eef3ff; --accent:#7cc4ff; --border:#2a3566; }
-    body { margin:0; font-family:ui-sans-serif,system-ui,sans-serif; background:var(--bg); color:var(--text); }
-    .wrap { max-width:1100px; margin:0 auto; padding:24px; }
-    .grid { display:grid; gap:16px; grid-template-columns:repeat(auto-fit,minmax(260px,1fr)); }
-    .card { background:var(--panel); border:1px solid var(--border); border-radius:14px; padding:16px; }
-    ul { color:var(--muted); }
-  </style>
-</head>
-<body>
-<div class="wrap">
-  <h1>TinyLab 009 — Modules</h1>
-  <p style="color:#9fb0d1">Same system, two different splits. Which one would you rather hand to a coding agent?</p>
-  <div class="grid">
-    <div class="card">
-      <h2>Blob version</h2>
-      <ul>
-        <li>fetchAndParseAndFilterAndSave.js</li>
-        <li>contains scraping, scoring, DB writing, and logging</li>
-        <li>one edit risks everything</li>
-      </ul>
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>TinyLab 009 — Module Splitter</title>
+    <style>
+      :root {
+        color-scheme: dark;
+        --bg: #08111f;
+        --panel: #0f172a;
+        --panel-2: #162032;
+        --text: #e5eefc;
+        --muted: #99abcb;
+        --border: #2b3a57;
+        --accent: #60a5fa;
+        --good: #22c55e;
+        --warn: #f59e0b;
+        --bad: #f87171;
+      }
+
+      * { box-sizing: border-box; }
+      body {
+        margin: 0;
+        font-family: Inter, ui-sans-serif, system-ui, sans-serif;
+        background: linear-gradient(180deg, #020817 0%, #08111f 100%);
+        color: var(--text);
+        min-height: 100vh;
+      }
+      .wrap {
+        max-width: 1200px;
+        margin: 0 auto;
+        padding: 28px 20px 56px;
+      }
+      .hero, .panel {
+        background: rgba(15, 23, 42, 0.92);
+        border: 1px solid var(--border);
+        border-radius: 18px;
+        padding: 22px;
+      }
+      .hero { margin-bottom: 18px; }
+      h1, h2, h3, p { margin-top: 0; }
+      h1 { font-size: 1.9rem; margin-bottom: 8px; }
+      p, li { color: var(--muted); line-height: 1.55; }
+      code {
+        background: #0a1222;
+        border: 1px solid #24324b;
+        border-radius: 8px;
+        padding: 2px 6px;
+        color: #dbeafe;
+      }
+      .pill {
+        display: inline-block;
+        padding: 4px 9px;
+        border-radius: 999px;
+        background: rgba(96, 165, 250, 0.12);
+        border: 1px solid rgba(96, 165, 250, 0.25);
+        color: #bfdbfe;
+        font-size: 0.78rem;
+        margin-right: 8px;
+      }
+      .top-grid {
+        display: grid;
+        grid-template-columns: 1.1fr 0.9fr;
+        gap: 18px;
+      }
+      .split {
+        display: grid;
+        grid-template-columns: 1.2fr 0.8fr;
+        gap: 18px;
+        margin-top: 18px;
+      }
+      .controls {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 10px;
+        margin-bottom: 16px;
+      }
+      button, select {
+        appearance: none;
+        border: 1px solid var(--border);
+        background: var(--panel-2);
+        color: var(--text);
+        border-radius: 12px;
+        padding: 10px 14px;
+        font: inherit;
+      }
+      button {
+        cursor: pointer;
+        font-weight: 600;
+        transition: 0.15s ease;
+      }
+      button:hover { border-color: #6b86b6; background: #1a2740; }
+      button.primary { background: #11315e; border-color: #1d4ed8; color: #dbeafe; }
+      button.good { background: #123826; border-color: #166534; color: #dcfce7; }
+      button.warn { background: #4a3007; border-color: #b45309; color: #fef3c7; }
+      .metrics {
+        display: grid;
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+        gap: 12px;
+      }
+      .metric {
+        background: var(--panel-2);
+        border: 1px solid var(--border);
+        border-radius: 14px;
+        padding: 14px;
+      }
+      .metric-label {
+        font-size: 0.76rem;
+        text-transform: uppercase;
+        letter-spacing: 0.06em;
+        color: var(--muted);
+        margin-bottom: 6px;
+      }
+      .metric-value {
+        font-size: 1.8rem;
+        font-weight: 700;
+        color: white;
+      }
+      .status-good { color: var(--good); }
+      .status-warn { color: var(--warn); }
+      .status-bad { color: var(--bad); }
+      .rows {
+        display: grid;
+        gap: 10px;
+      }
+      .row {
+        display: grid;
+        grid-template-columns: 1.15fr 0.9fr 0.7fr;
+        gap: 10px;
+        align-items: center;
+        background: var(--panel-2);
+        border: 1px solid var(--border);
+        border-radius: 14px;
+        padding: 12px;
+      }
+      .responsibility-title {
+        font-weight: 700;
+        color: white;
+        margin-bottom: 4px;
+      }
+      .tag {
+        display: inline-block;
+        padding: 4px 8px;
+        border-radius: 999px;
+        font-size: 0.75rem;
+        border: 1px solid var(--border);
+        color: #cbd5e1;
+        background: #0d1628;
+      }
+      .module-grid {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 12px;
+      }
+      .module-card {
+        background: var(--panel-2);
+        border: 1px solid var(--border);
+        border-radius: 16px;
+        padding: 14px;
+      }
+      .module-card.good { border-color: rgba(34, 197, 94, 0.5); }
+      .module-card.warn { border-color: rgba(245, 158, 11, 0.55); }
+      .module-card.bad { border-color: rgba(248, 113, 113, 0.6); }
+      .module-name {
+        font-weight: 700;
+        color: white;
+        margin-bottom: 8px;
+      }
+      .chips {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 8px;
+        margin-top: 10px;
+      }
+      .chip {
+        background: #0b1324;
+        border: 1px solid #25334d;
+        border-radius: 999px;
+        padding: 6px 10px;
+        font-size: 0.8rem;
+        color: #dbeafe;
+      }
+      .insight, .log, .request-box {
+        background: #0b1324;
+        border: 1px solid #22304a;
+        border-radius: 14px;
+        padding: 14px;
+      }
+      .log {
+        min-height: 110px;
+        white-space: pre-wrap;
+        font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+        font-size: 0.9rem;
+        color: #d6e1f5;
+      }
+      .request-box strong { color: white; }
+      .request-result {
+        margin-top: 10px;
+        padding: 12px;
+        border-radius: 12px;
+        background: rgba(15, 23, 42, 0.8);
+        border: 1px solid var(--border);
+        color: #dbeafe;
+      }
+      @media (max-width: 960px) {
+        .top-grid, .split { grid-template-columns: 1fr; }
+        .metrics, .module-grid { grid-template-columns: 1fr; }
+        .row { grid-template-columns: 1fr; }
+      }
+    </style>
+  </head>
+  <body>
+    <div class="wrap">
+      <section class="hero">
+        <div class="pill">TinyLab 009</div>
+        <h1>Module Splitter — feel the blast radius</h1>
+        <p>
+          This lab is about <strong>responsibility boundaries</strong>, not file count. Assign responsibilities to
+          modules, then simulate a change request. A bad split makes one change touch everything. A good split keeps
+          the blast radius small.
+        </p>
+      </section>
+
+      <div class="top-grid">
+        <section class="panel">
+          <h2>1. Choose or edit a split</h2>
+          <div class="controls">
+            <button id="presetBlob" class="warn">Load blob split</button>
+            <button id="presetMixed">Load messy split</button>
+            <button id="presetGood" class="good">Load cleaner split</button>
+            <button id="resetAssignments">Reset to cleaner split</button>
+          </div>
+
+          <div class="metrics">
+            <div class="metric">
+              <div class="metric-label">Mixed modules</div>
+              <div class="metric-value" id="mixedCount">0</div>
+            </div>
+            <div class="metric">
+              <div class="metric-label">Largest blast radius</div>
+              <div class="metric-value" id="blastRadius">1 module</div>
+            </div>
+            <div class="metric">
+              <div class="metric-label">Agent friendliness</div>
+              <div class="metric-value" id="agentScore">Strong</div>
+            </div>
+          </div>
+
+          <h3 style="margin-top:18px;">Responsibilities</h3>
+          <div class="rows" id="rows"></div>
+        </section>
+
+        <section class="panel">
+          <h2>2. Inspect the current system</h2>
+          <div class="module-grid" id="moduleGrid"></div>
+
+          <h3 style="margin-top:18px;">What to notice</h3>
+          <div class="insight" id="insightBox"></div>
+        </section>
+      </div>
+
+      <div class="split">
+        <section class="panel">
+          <h2>3. Simulate a change request</h2>
+          <p>Pick a realistic change. The lab will show how many modules you have to touch.</p>
+          <div class="controls">
+            <select id="requestSelect"></select>
+            <button id="runRequest" class="primary">Run impact check</button>
+          </div>
+          <div class="request-box">
+            <strong id="requestTitle"></strong>
+            <p id="requestText"></p>
+            <div class="request-result" id="requestResult"></div>
+          </div>
+        </section>
+
+        <section class="panel">
+          <h2>4. Event log</h2>
+          <div class="log" id="log"></div>
+        </section>
+      </div>
     </div>
-    <div class="card">
-      <h2>Module version</h2>
-      <ul>
-        <li>fetch-html.js</li>
-        <li>extract-records.js</li>
-        <li>filter-relevance.js</li>
-        <li>save-records.js</li>
-        <li>each module has one main job</li>
-      </ul>
-    </div>
-  </div>
-</div>
-</body>
+
+    <script>
+      const responsibilities = [
+        {
+          id: 'fetchHtml',
+          label: 'Fetch HTML',
+          detail: 'Talk to portal pages and download the raw HTML.',
+          concern: 'network',
+        },
+        {
+          id: 'extractRows',
+          label: 'Extract rows',
+          detail: 'Turn raw HTML into raw records.',
+          concern: 'parsing',
+        },
+        {
+          id: 'scoreRelevance',
+          label: 'Score relevance',
+          detail: 'Apply title keywords and relevance logic.',
+          concern: 'filtering',
+        },
+        {
+          id: 'saveRecords',
+          label: 'Save records',
+          detail: 'Write cleaned rows to the database.',
+          concern: 'persistence',
+        },
+        {
+          id: 'renderTable',
+          label: 'Render review table',
+          detail: 'Show tenders in the browser UI.',
+          concern: 'ui',
+        },
+        {
+          id: 'discardTender',
+          label: 'Discard tender',
+          detail: 'Handle bulk discard and single-row actions.',
+          concern: 'ui',
+        },
+        {
+          id: 'logFailures',
+          label: 'Log scrape failures',
+          detail: 'Record failed requests and scrape diagnostics.',
+          concern: 'observability',
+        },
+        {
+          id: 'sendAlerts',
+          label: 'Send alerts',
+          detail: 'Notify when a portal scrape fails repeatedly.',
+          concern: 'observability',
+        },
+      ];
+
+      const moduleOptions = [
+        { id: 'A', name: 'Module A' },
+        { id: 'B', name: 'Module B' },
+        { id: 'C', name: 'Module C' },
+        { id: 'D', name: 'Module D' },
+      ];
+
+      const requests = [
+        {
+          id: 'keywords',
+          title: 'Change the relevance rules',
+          text: 'Alex wants title-only screening tightened for false positives.',
+          concerns: ['filtering'],
+        },
+        {
+          id: 'database',
+          title: 'Swap database implementation',
+          text: 'Move from the current storage layer to a different persistence backend.',
+          concerns: ['persistence'],
+        },
+        {
+          id: 'ui',
+          title: 'Add pagination controls to review UI',
+          text: 'Add page-scoped selection and visible page counts to the tenders screen.',
+          concerns: ['ui'],
+        },
+        {
+          id: 'retry',
+          title: 'Add retry + alerting for failed scrapes',
+          text: 'Failed portal fetches should retry and then notify with a useful log trail.',
+          concerns: ['network', 'observability'],
+        },
+      ];
+
+      const presets = {
+        blob: {
+          fetchHtml: 'A',
+          extractRows: 'A',
+          scoreRelevance: 'A',
+          saveRecords: 'A',
+          renderTable: 'A',
+          discardTender: 'A',
+          logFailures: 'A',
+          sendAlerts: 'A',
+        },
+        mixed: {
+          fetchHtml: 'A',
+          extractRows: 'A',
+          scoreRelevance: 'B',
+          saveRecords: 'B',
+          renderTable: 'C',
+          discardTender: 'B',
+          logFailures: 'A',
+          sendAlerts: 'C',
+        },
+        good: {
+          fetchHtml: 'A',
+          extractRows: 'A',
+          scoreRelevance: 'B',
+          saveRecords: 'C',
+          renderTable: 'D',
+          discardTender: 'D',
+          logFailures: 'A',
+          sendAlerts: 'A',
+        },
+      };
+
+      const state = {
+        assignments: { ...presets.good },
+        selectedRequest: 'keywords',
+      };
+
+      const rowsEl = document.getElementById('rows');
+      const moduleGridEl = document.getElementById('moduleGrid');
+      const insightBoxEl = document.getElementById('insightBox');
+      const mixedCountEl = document.getElementById('mixedCount');
+      const blastRadiusEl = document.getElementById('blastRadius');
+      const agentScoreEl = document.getElementById('agentScore');
+      const requestSelectEl = document.getElementById('requestSelect');
+      const requestTitleEl = document.getElementById('requestTitle');
+      const requestTextEl = document.getElementById('requestText');
+      const requestResultEl = document.getElementById('requestResult');
+      const logEl = document.getElementById('log');
+
+      function log(message) {
+        const stamp = new Date().toLocaleTimeString('en-GB');
+        logEl.textContent = `[${stamp}] ${message}\n` + logEl.textContent;
+      }
+
+      function moduleSummary(moduleId) {
+        const items = responsibilities.filter((item) => state.assignments[item.id] === moduleId);
+        const concernSet = new Set(items.map((item) => item.concern));
+        return {
+          items,
+          concernCount: concernSet.size,
+          concerns: [...concernSet],
+        };
+      }
+
+      function computeStats() {
+        const summaries = moduleOptions.map((module) => ({
+          module,
+          summary: moduleSummary(module.id),
+        }));
+
+        const mixedModules = summaries.filter(({ summary }) => summary.concernCount > 1 && summary.items.length > 0);
+        const oversized = summaries.filter(({ summary }) => summary.items.length >= 4);
+        const maxConcernSpread = Math.max(...summaries.map(({ summary }) => summary.concernCount), 1);
+
+        let score = 'Strong';
+        let scoreClass = 'status-good';
+        if (mixedModules.length >= 2 || oversized.length >= 1 || maxConcernSpread >= 4) {
+          score = 'Fragile';
+          scoreClass = 'status-bad';
+        } else if (mixedModules.length === 1 || maxConcernSpread === 3) {
+          score = 'Okay';
+          scoreClass = 'status-warn';
+        }
+
+        return { summaries, mixedModules, oversized, score, scoreClass };
+      }
+
+      function renderRows() {
+        rowsEl.innerHTML = '';
+        responsibilities.forEach((item) => {
+          const row = document.createElement('div');
+          row.className = 'row';
+
+          const info = document.createElement('div');
+          info.innerHTML = `<div class="responsibility-title">${item.label}</div><div>${item.detail}</div>`;
+
+          const concern = document.createElement('div');
+          concern.innerHTML = `<span class="tag">${item.concern}</span>`;
+
+          const select = document.createElement('select');
+          moduleOptions.forEach((module) => {
+            const option = document.createElement('option');
+            option.value = module.id;
+            option.textContent = module.name;
+            if (state.assignments[item.id] === module.id) option.selected = true;
+            select.appendChild(option);
+          });
+          select.addEventListener('change', (event) => {
+            state.assignments[item.id] = event.target.value;
+            render();
+            log(`Moved "${item.label}" to ${moduleOptions.find((m) => m.id === event.target.value).name}.`);
+          });
+
+          row.appendChild(info);
+          row.appendChild(concern);
+          row.appendChild(select);
+          rowsEl.appendChild(row);
+        });
+      }
+
+      function renderModules(stats) {
+        moduleGridEl.innerHTML = '';
+
+        stats.summaries.forEach(({ module, summary }) => {
+          const card = document.createElement('div');
+          let tone = 'good';
+          if (summary.concernCount >= 4 || summary.items.length >= 5) tone = 'bad';
+          else if (summary.concernCount >= 2) tone = 'warn';
+          card.className = `module-card ${tone}`;
+
+          const concernText = summary.concerns.length
+            ? summary.concerns.join(', ')
+            : 'empty';
+          const responsibilitiesMarkup = summary.items.length
+            ? summary.items.map((item) => `<span class="chip">${item.label}</span>`).join('')
+            : '<span class="chip">(nothing here)</span>';
+
+          card.innerHTML = `
+            <div class="module-name">${module.name}</div>
+            <div><strong>${summary.items.length}</strong> responsibilities</div>
+            <div style="margin-top:6px;"><strong>${summary.concernCount}</strong> concern(s): ${concernText}</div>
+            <div class="chips">${responsibilitiesMarkup}</div>
+          `;
+          moduleGridEl.appendChild(card);
+        });
+      }
+
+      function renderInsights(stats) {
+        if (stats.score === 'Fragile') {
+          insightBoxEl.innerHTML = `
+            <strong class="status-bad">This split is fighting you.</strong>
+            <p>You have modules that mix too many different concerns. A change request will spill across multiple files, and an agent will have weak boundaries to work with.</p>
+            <p>Ask: which responsibilities naturally belong together, and which ones are only adjacent by accident?</p>
+          `;
+          return;
+        }
+
+        if (stats.score === 'Okay') {
+          insightBoxEl.innerHTML = `
+            <strong class="status-warn">Better, but still leaky.</strong>
+            <p>Some responsibilities are grouped well, but at least one module is still mixing concerns. You can work with this, but changes will feel noisier than they should.</p>
+            <p>Try isolating filtering, persistence, UI, and observability more cleanly.</p>
+          `;
+          return;
+        }
+
+        insightBoxEl.innerHTML = `
+          <strong class="status-good">This split has useful boundaries.</strong>
+          <p>Modules have clearer jobs. That means smaller blast radius, easier review, and more reliable agent delegation.</p>
+          <p>The win is not “more files.” The win is “one module = one main responsibility.”</p>
+        `;
+      }
+
+      function renderRequestOptions() {
+        requestSelectEl.innerHTML = '';
+        requests.forEach((request) => {
+          const option = document.createElement('option');
+          option.value = request.id;
+          option.textContent = request.title;
+          if (request.id === state.selectedRequest) option.selected = true;
+          requestSelectEl.appendChild(option);
+        });
+      }
+
+      function runRequestCheck() {
+        const request = requests.find((item) => item.id === state.selectedRequest);
+        const touchedModules = new Set();
+        const touchedResponsibilities = responsibilities.filter((item) => {
+          if (request.concerns.includes(item.concern)) {
+            touchedModules.add(state.assignments[item.id]);
+            return true;
+          }
+          return false;
+        });
+
+        const moduleNames = [...touchedModules].map((id) => moduleOptions.find((module) => module.id === id)?.name || id);
+        const radius = touchedModules.size;
+
+        let verdict = 'Tight boundary.';
+        let tone = 'status-good';
+        if (radius >= 3) {
+          verdict = 'Large blast radius.';
+          tone = 'status-bad';
+        } else if (radius === 2) {
+          verdict = 'Manageable, but not clean.';
+          tone = 'status-warn';
+        }
+
+        requestTitleEl.textContent = request.title;
+        requestTextEl.textContent = request.text;
+        requestResultEl.innerHTML = `
+          <div><strong class="${tone}">${verdict}</strong></div>
+          <div style="margin-top:8px;">Touched modules: <strong>${radius}</strong>${moduleNames.length ? ` (${moduleNames.join(', ')})` : ''}</div>
+          <div style="margin-top:8px;">Responsibilities involved: ${touchedResponsibilities.map((item) => item.label).join(', ')}</div>
+        `;
+      }
+
+      function render() {
+        const stats = computeStats();
+        renderRows();
+        renderModules(stats);
+        renderInsights(stats);
+
+        mixedCountEl.textContent = String(stats.mixedModules.length);
+
+        const worstBlast = Math.max(
+          ...requests.map((request) => {
+            const touchedModules = new Set(
+              responsibilities
+                .filter((item) => request.concerns.includes(item.concern))
+                .map((item) => state.assignments[item.id])
+            );
+            return touchedModules.size;
+          }),
+          1
+        );
+        blastRadiusEl.textContent = `${worstBlast} module${worstBlast === 1 ? '' : 's'}`;
+        agentScoreEl.textContent = stats.score;
+        agentScoreEl.className = `metric-value ${stats.scoreClass}`;
+
+        renderRequestOptions();
+        runRequestCheck();
+      }
+
+      requestSelectEl.addEventListener('change', (event) => {
+        state.selectedRequest = event.target.value;
+        runRequestCheck();
+        log(`Selected change request: ${requests.find((item) => item.id === state.selectedRequest).title}.`);
+      });
+
+      document.getElementById('runRequest').addEventListener('click', () => {
+        runRequestCheck();
+        log(`Ran impact check for: ${requests.find((item) => item.id === state.selectedRequest).title}.`);
+      });
+
+      document.getElementById('presetBlob').addEventListener('click', () => {
+        state.assignments = { ...presets.blob };
+        render();
+        log('Loaded blob split: one module owns everything.');
+      });
+
+      document.getElementById('presetMixed').addEventListener('click', () => {
+        state.assignments = { ...presets.mixed };
+        render();
+        log('Loaded messy split: responsibilities are spread, but not cleanly.');
+      });
+
+      document.getElementById('presetGood').addEventListener('click', () => {
+        state.assignments = { ...presets.good };
+        render();
+        log('Loaded cleaner split: modules have stronger boundaries.');
+      });
+
+      document.getElementById('resetAssignments').addEventListener('click', () => {
+        state.assignments = { ...presets.good };
+        state.selectedRequest = 'keywords';
+        render();
+        log('Reset to baseline cleaner split.');
+      });
+
+      render();
+      log('TinyLab ready. Rearrange responsibilities, then test the blast radius.');
+    </script>
+  </body>
 </html>
