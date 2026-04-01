@@ -50,6 +50,7 @@ Production files:
 - `tinylabs/` — interactive demos / reality checks
 - `app/` — reusable lesson experience layer (quiz gate, lesson body, TinyLab embed, progression UI)
 - `build-lessons-data.mjs` — generates `app/lessons-data.js` from the canonical lesson markdown
+- `app-server.mjs` — optional lightweight local server for self-hosting the app
 - `prototype/` — older lesson UI experiments / one-off prototypes
 
 Distribution state:
@@ -65,6 +66,15 @@ Daily rule:
 One lesson number = one canonical file.
 
 If there is ever a conflict between stray files and the sequence doc, the sequence doc wins.
+
+## Progress model
+
+The self-hosted app stores progression in browser local storage.
+
+That means:
+- progress survives closing and reopening the browser
+- progress is local to that browser profile on that machine
+- no account system or hosted sync is required for the local-first version
 
 ## Curriculum goal
 

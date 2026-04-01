@@ -14,12 +14,6 @@ const progressMeta = document.getElementById('progressMeta');
 const progressPercent = document.getElementById('progressPercent');
 const progressFill = document.getElementById('progressFill');
 const lockBanner = document.getElementById('lockBanner');
-const profileInput = document.getElementById('profileInput');
-const profileStatus = document.getElementById('profileStatus');
-const saveProfileBtn = document.getElementById('saveProfileBtn');
-const loadProfileBtn = document.getElementById('loadProfileBtn');
-const copyProfileLinkBtn = document.getElementById('copyProfileLinkBtn');
-const PROFILE_KEY = 'agentic-engineering-sync-profile';
 
 function loadState() {
   try {
@@ -38,98 +32,6 @@ function loadState() {
 
 function saveState() {
   localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
-}
-
-function normalizeProfile(value) {
-  return String(value || '')
-    .trim()
-    .toLowerCase()
-    .replace(/[^a-z0-9_-]+/g, '-')
-    .replace(/^-+|-+$/g, '')
-    .slice(0, 64);
-}
-
-function getStoredProfile() {
-  const urlProfile = normalizeProfile(new URLSearchParams(window.location.search).get('profile'));
-  return urlProfile || normalizeProfile(localStorage.getItem(PROFILE_KEY));
-}
-
-function setStoredProfile(profile) {
-  const normalized = normalizeProfile(profile);
-  if (normalized) localStorage.setItem(PROFILE_KEY, normalized);
-  else localStorage.removeItem(PROFILE_KEY);
-  return normalized;
-}
-
-function currentProfile() {
-  return normalizeProfile(profileInput?.value || '');
-}
-
-function setProfileStatus(message, tone = 'muted') {
-  if (!profileStatus) return;
-  profileStatus.className = `small ${tone === 'error' ? 'notice error' : tone === 'success' ? 'notice success' : tone === 'warn' ? 'notice warn' : 'muted'}`;
-  profileStatus.textContent = message;
-}
-
-async function loadProgressFromServer(profile) {
-  const normalized = normalizeProfile(profile);
-  if (!normalized) {
-    setProfileStatus('Choose a profile key first.', 'warn');
-    return false;
-  }
-  const response = await fetch(`/api/progress?profile=${encodeURIComponent(normalized)}`, { cache: 'no-store' });
-  if (!response.ok) throw new Error(`Load failed (${response.status})`);
-  const data = await response.json();
-  if (data.progress) {
-    state.quizResults = data.progress.quizResults || {};
-    state.quickCheckResults = data.progress.quickCheckResults || {};
-    state.locks = data.progress.locks || {};
-    saveState();
-    setProfileStatus(`Loaded synced progress for ${normalized}.`, 'success');
-  } else {
-    setProfileStatus(`No saved progress yet for ${normalized}.`, 'warn');
-  }
-  return true;
-}
-
-async function saveProgressToServer(profile) {
-  const normalized = normalizeProfile(profile);
-  if (!normalized) {
-    setProfileStatus('Choose a profile key first.', 'warn');
-    return false;
-  }
-  const response = await fetch('/api/progress', {
-    method: 'POST',
-    headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify({
-      profile: normalized,
-      progress: {
-        quizResults: state.quizResults,
-        quickCheckResults: state.quickCheckResults,
-        locks: state.locks,
-      },
-    }),
-  });
-  if (!response.ok) throw new Error(`Save failed (${response.status})`);
-  setProfileStatus(`Saved synced progress for ${normalized}.`, 'success');
-  return true;
-}
-
-async function autoSyncProgress() {
-  const profile = currentProfile();
-  if (!profile) return;
-  try {
-    await saveProgressToServer(profile);
-  } catch (error) {
-    setProfileStatus(`Could not sync automatically: ${error.message}`, 'error');
-  }
-}
-
-function updateProfileQuery(profile) {
-  const params = new URLSearchParams(window.location.search);
-  if (profile) params.set('profile', profile);
-  else params.delete('profile');
-  history.replaceState({}, '', `${window.location.pathname}?${params.toString()}`);
 }
 
 function getCurrentLessonNumber() {
@@ -329,7 +231,6 @@ function submitPrevQuiz(lesson) {
   }
 
   saveState();
-  autoSyncProgress();
   renderApp(lesson.number);
 }
 
@@ -473,7 +374,6 @@ function submitQuickCheck(lesson) {
     submittedAt: Date.now(),
   };
   saveState();
-  autoSyncProgress();
   renderApp(lesson.number);
 }
 
@@ -502,65 +402,7 @@ function renderApp(number = getCurrentLessonNumber()) {
   renderLessonBody(lesson);
 }
 
-async function initializeApp() {
-  const initialProfile = getStoredProfile();
-  if (profileInput) profileInput.value = initialProfile || '';
-  if (initialProfile) {
-    updateProfileQuery(initialProfile);
-    try {
-      await loadProgressFromServer(initialProfile);
-    } catch (error) {
-      setProfileStatus(`Could not load synced progress: ${error.message}`, 'error');
-    }
-  } else {
-    setProfileStatus('Local progress only until you choose a profile key.', 'warn');
-  }
-
-  saveProfileBtn?.addEventListener('click', async () => {
-    const profile = setStoredProfile(currentProfile());
-    if (!profile) {
-      setProfileStatus('Choose a profile key first.', 'warn');
-      return;
-    }
-    profileInput.value = profile;
-    updateProfileQuery(profile);
-    try {
-      await saveProgressToServer(profile);
-    } catch (error) {
-      setProfileStatus(`Could not save synced progress: ${error.message}`, 'error');
-    }
-  });
-
-  loadProfileBtn?.addEventListener('click', async () => {
-    const profile = setStoredProfile(currentProfile());
-    if (!profile) {
-      setProfileStatus('Choose a profile key first.', 'warn');
-      return;
-    }
-    profileInput.value = profile;
-    updateProfileQuery(profile);
-    try {
-      await loadProgressFromServer(profile);
-      renderApp();
-    } catch (error) {
-      setProfileStatus(`Could not load synced progress: ${error.message}`, 'error');
-    }
-  });
-
-  copyProfileLinkBtn?.addEventListener('click', async () => {
-    const profile = setStoredProfile(currentProfile());
-    if (!profile) {
-      setProfileStatus('Choose a profile key first.', 'warn');
-      return;
-    }
-    profileInput.value = profile;
-    updateProfileQuery(profile);
-    const lesson = getCurrentLessonNumber();
-    const url = `${window.location.origin}${window.location.pathname}?lesson=${lesson}&profile=${encodeURIComponent(profile)}`;
-    await navigator.clipboard.writeText(url);
-    setProfileStatus('Sync link copied.', 'success');
-  });
-
+function initializeApp() {
   renderApp();
 }
 

@@ -245,30 +245,7 @@ pre {
   margin-top: 16px;
 }
 
-.compact-row { margin-top: 12px; }
 .profile-card h3 { margin: 0 0 8px; }
-.field-label {
-  display: block;
-  margin-top: 12px;
-  margin-bottom: 6px;
-  font-size: 12px;
-  color: var(--muted);
-  text-transform: uppercase;
-  letter-spacing: .08em;
-}
-.text-input {
-  width: 100%;
-  border: 1px solid var(--border);
-  background: #0f1729;
-  color: var(--text);
-  border-radius: 12px;
-  padding: 11px 12px;
-  font: inherit;
-}
-.text-input:focus {
-  outline: 2px solid rgba(120,184,255,.22);
-  border-color: var(--accent);
-}
 
 button {
   appearance: none;
