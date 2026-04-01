@@ -52,8 +52,15 @@ function isLessonLocked(number) {
   return until && Date.now() < until;
 }
 
+function hasPerfectPreviousQuickCheck(number) {
+  if (number === 1) return true;
+  const previous = state.quickCheckResults[number - 1];
+  return !!previous?.submitted && previous.wrongCount === 0;
+}
+
 function getLessonStatus(lesson) {
   if (isLessonLocked(lesson.number)) return 'locked';
+  if (!hasPerfectPreviousQuickCheck(lesson.number)) return 'locked';
   if (state.quizResults[lesson.number]?.submitted || lesson.number === 1) return 'done';
   return 'ready';
 }
@@ -114,19 +121,25 @@ function renderHero(lesson) {
 }
 
 function renderLockBanner(lesson) {
-  if (!isLessonLocked(lesson.number)) {
-    lockBanner.classList.add('hidden');
-    lockBanner.innerHTML = '';
+  if (isLessonLocked(lesson.number)) {
+    const until = new Date(state.locks[lesson.number]);
+    lockBanner.className = 'card banner error';
+    lockBanner.innerHTML = `<strong>Lesson locked.</strong><br />This lesson is locked until ${until.toLocaleString()} because the previous lesson quiz had 2 or more wrong answers.`;
     return;
   }
 
-  const until = new Date(state.locks[lesson.number]);
-  lockBanner.className = 'card banner error';
-  lockBanner.innerHTML = `<strong>Lesson locked.</strong><br />This lesson is locked until ${until.toLocaleString()} because the previous lesson quiz had 2 or more wrong answers.`;
+  if (!hasPerfectPreviousQuickCheck(lesson.number)) {
+    lockBanner.className = 'card banner warn';
+    lockBanner.innerHTML = '<strong>Lesson not unlocked yet.</strong><br />To move to this lesson, you must complete the previous lesson\'s bottom Quick check with all answers correct.';
+    return;
+  }
+
+  lockBanner.classList.add('hidden');
+  lockBanner.innerHTML = '';
 }
 
 function renderQuiz(lesson) {
-  const locked = isLessonLocked(lesson.number);
+  const locked = isLessonLocked(lesson.number) || !hasPerfectPreviousQuickCheck(lesson.number);
   const questions = lesson.previousQuiz || [];
   const priorResult = state.quizResults[lesson.number];
 
@@ -233,7 +246,8 @@ function sectionCard(title, bodyHtml, extraClass = '') {
 function renderQuickCheck(lesson) {
   if (!lesson.quickCheck?.length) return '';
   const priorResult = state.quickCheckResults[lesson.number];
-  const submitted = !!priorResult?.submitted;
+  const reviewed = !!priorResult?.submitted;
+  const perfected = !!priorResult?.submitted && priorResult.wrongCount === 0;
   const questionsHtml = lesson.quickCheck.map((question, index) => {
     const feedback = priorResult?.answers?.[index] || {};
     const selectedId = feedback.selectedId;
@@ -242,11 +256,11 @@ function renderQuickCheck(lesson) {
         <div class="question-title">${index + 1}. ${question.prompt}</div>
         ${question.options.map((option) => {
           const classes = ['option'];
-          if (submitted && option.correct) classes.push('correct');
-          if (submitted && selectedId === option.id && !option.correct) classes.push('incorrect');
+          if (reviewed && option.correct) classes.push('correct');
+          if (reviewed && selectedId === option.id && !option.correct) classes.push('incorrect');
           return `
             <label class="${classes.join(' ')}">
-              <input ${submitted ? 'disabled' : ''} type="radio" name="quick-${lesson.number}-${index}" value="${option.id}" ${selectedId === option.id ? 'checked' : ''} />
+              <input ${perfected ? 'disabled' : ''} type="radio" name="quick-${lesson.number}-${index}" value="${option.id}" ${selectedId === option.id ? 'checked' : ''} />
               <span><strong>${option.id}.</strong> ${option.text}</span>
             </label>
           `;
@@ -255,9 +269,16 @@ function renderQuickCheck(lesson) {
     `;
   }).join('');
 
-  const footer = submitted
-    ? `<div class="feedback ${priorResult.wrongCount > 0 ? 'error' : 'success'}"><strong>${priorResult.wrongCount} wrong.</strong> Answers revealed above.</div>`
-    : `<div class="button-row"><button class="primary" id="submitQuickCheckBtn">Check answers</button></div><div id="quickCheckFeedback"></div>`;
+  let footer = '';
+  if (perfected) {
+    footer = `<div class="feedback success"><strong>Perfect.</strong> All answers correct. The next lesson is now eligible to unlock.</div>`;
+  } else {
+    footer = `<div class="button-row"><button class="primary" id="submitQuickCheckBtn">Check answers</button></div><div id="quickCheckFeedback">`;
+    if (reviewed && priorResult.wrongCount > 0) {
+      footer += `<div class="feedback error"><strong>${priorResult.wrongCount} wrong.</strong> Answers are shown above. Fix them and check again to unlock the next lesson.</div>`;
+    }
+    footer += '</div>';
+  }
 
   return sectionCard('Quick check', `${questionsHtml}${footer}`);
 }
@@ -296,7 +317,7 @@ function renderLessonBody(lesson) {
     `),
     renderQuickCheck(lesson),
     sectionCard('Next connection', lesson.nextConnectionHtml),
-    `<section class="section-card"><div class="nav-controls"><button ${lesson.number === 1 ? 'disabled' : ''} id="prevLessonBtn">← Previous</button><button ${lesson.number === LESSONS.length ? 'disabled' : ''} id="nextLessonBtn">Next →</button></div></section>`
+    `<section class="section-card"><div class="nav-controls"><button ${lesson.number === 1 ? 'disabled' : ''} id="prevLessonBtn">← Previous</button><button ${(lesson.number === LESSONS.length || !hasPerfectPreviousQuickCheck(lesson.number + 1)) ? 'disabled' : ''} id="nextLessonBtn">Next →</button></div></section>`
   ].join('');
 
   lessonBody.querySelectorAll('[data-copy]').forEach((button) => {
