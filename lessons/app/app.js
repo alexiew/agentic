@@ -34,6 +34,41 @@ function saveState() {
   localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
 }
 
+async function saveProgressToFile() {
+  try {
+    await fetch('/api/progress', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        progress: {
+          quizResults: state.quizResults,
+          quickCheckResults: state.quickCheckResults,
+          locks: state.locks,
+        },
+      }),
+    });
+  } catch (error) {
+    console.warn('Could not save progress file:', error);
+  }
+}
+
+async function loadProgressFromFile() {
+  try {
+    const response = await fetch('/api/progress', { cache: 'no-store' });
+    if (!response.ok) return false;
+    const data = await response.json();
+    if (!data.progress) return false;
+    state.quizResults = data.progress.quizResults || {};
+    state.quickCheckResults = data.progress.quickCheckResults || {};
+    state.locks = data.progress.locks || {};
+    saveState();
+    return true;
+  } catch (error) {
+    console.warn('Could not load progress file:', error);
+    return false;
+  }
+}
+
 function getCurrentLessonNumber() {
   const params = new URLSearchParams(window.location.search);
   const lesson = Number(params.get('lesson'));
@@ -108,7 +143,7 @@ function renderProgress(currentLesson) {
   progressLabel.textContent = `Lesson ${currentLesson.number} of ${LESSONS.length}`;
   progressPercent.textContent = `${pct}%`;
   progressFill.style.width = `${pct}%`;
-  progressMeta.textContent = `${completed} lesson${completed === 1 ? '' : 's'} completed or unlocked in this browser.`;
+  progressMeta.textContent = `${completed} lesson${completed === 1 ? '' : 's'} completed or unlocked in this local app.`;
 }
 
 function renderHero(lesson) {
@@ -231,6 +266,7 @@ function submitPrevQuiz(lesson) {
   }
 
   saveState();
+  saveProgressToFile();
   renderApp(lesson.number);
 }
 
@@ -374,6 +410,7 @@ function submitQuickCheck(lesson) {
     submittedAt: Date.now(),
   };
   saveState();
+  saveProgressToFile();
   renderApp(lesson.number);
 }
 
@@ -402,7 +439,8 @@ function renderApp(number = getCurrentLessonNumber()) {
   renderLessonBody(lesson);
 }
 
-function initializeApp() {
+async function initializeApp() {
+  await loadProgressFromFile();
   renderApp();
 }
 

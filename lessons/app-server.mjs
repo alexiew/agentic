@@ -6,10 +6,11 @@ import { fileURLToPath } from 'node:url';
 const __filename = fileURLToPath(import.meta.url);
 const lessonsDir = path.dirname(__filename);
 const workspaceRoot = path.resolve(lessonsDir, '..');
-const progressDir = path.join(lessonsDir, '.data', 'progress');
+const dataDir = path.join(lessonsDir, '.data');
+const progressFile = path.join(dataDir, 'progress.json');
 const port = Number(process.env.PORT || 3044);
 
-fs.mkdirSync(progressDir, { recursive: true });
+fs.mkdirSync(dataDir, { recursive: true });
 
 const contentTypes = {
   '.html': 'text/html; charset=utf-8',
@@ -36,15 +37,13 @@ function sendJson(res, status, data) {
   res.end(body);
 }
 
-function sanitizeProfile(raw) {
-  const value = String(raw || '').trim();
-  if (!value) return null;
-  const sanitized = value.toLowerCase().replace(/[^a-z0-9_-]+/g, '-').replace(/^-+|-+$/g, '').slice(0, 64);
-  return sanitized || null;
+function readProgressFile() {
+  if (!fs.existsSync(progressFile)) return null;
+  return JSON.parse(fs.readFileSync(progressFile, 'utf8'));
 }
 
-function progressPath(profile) {
-  return path.join(progressDir, `${profile}.json`);
+function writeProgressFile(progress) {
+  fs.writeFileSync(progressFile, JSON.stringify(progress, null, 2));
 }
 
 async function readBody(req) {
@@ -66,27 +65,21 @@ const server = http.createServer(async (req, res) => {
     const requestUrl = new URL(req.url, `http://${req.headers.host}`);
 
     if (requestUrl.pathname === '/api/progress' && req.method === 'GET') {
-      const profile = sanitizeProfile(requestUrl.searchParams.get('profile'));
-      if (!profile) return sendJson(res, 400, { error: 'profile is required' });
-      const file = progressPath(profile);
-      if (!fs.existsSync(file)) return sendJson(res, 200, { profile, exists: false, progress: null });
-      const progress = JSON.parse(fs.readFileSync(file, 'utf8'));
-      return sendJson(res, 200, { profile, exists: true, progress });
+      const progress = readProgressFile();
+      return sendJson(res, 200, { exists: !!progress, progress });
     }
 
     if (requestUrl.pathname === '/api/progress' && req.method === 'POST') {
       const body = await readBody(req);
       const parsed = JSON.parse(body || '{}');
-      const profile = sanitizeProfile(parsed.profile);
-      if (!profile) return sendJson(res, 400, { error: 'profile is required' });
       const progress = {
         quizResults: parsed.progress?.quizResults || {},
         quickCheckResults: parsed.progress?.quickCheckResults || {},
         locks: parsed.progress?.locks || {},
         updatedAt: new Date().toISOString(),
       };
-      fs.writeFileSync(progressPath(profile), JSON.stringify(progress, null, 2));
-      return sendJson(res, 200, { ok: true, profile, progress });
+      writeProgressFile(progress);
+      return sendJson(res, 200, { ok: true, progress });
     }
 
     if (!['GET', 'HEAD'].includes(req.method)) {

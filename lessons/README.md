@@ -69,11 +69,15 @@ If there is ever a conflict between stray files and the sequence doc, the sequen
 
 ## Progress model
 
-The self-hosted app stores progression in browser local storage.
+The self-hosted app stores progression in a local progress file via `app-server.mjs`, with browser local storage acting as a local cache/fallback.
+
+Current default path:
+- `lessons/.data/progress.json`
 
 That means:
 - progress survives closing and reopening the browser
-- progress is local to that browser profile on that machine
+- progress survives browser cache/local-storage resets more reliably because the source of truth lives on disk
+- the default model is one local user and one local progress file
 - no account system or hosted sync is required for the local-first version
 
 ## Curriculum goal
