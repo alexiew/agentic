@@ -1,0 +1,55 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Agentic Engineering for Builders</title>
+    <link rel="stylesheet" href="./styles.css" />
+  </head>
+  <body>
+    <div class="app-shell">
+      <aside class="sidebar">
+        <div class="sidebar-head">
+          <div class="eyebrow">Agentic Engineering</div>
+          <h1>for Builders</h1>
+          <p class="sidebar-copy">A reusable lesson surface with quiz gates, TinyLabs, agent prompts, and progression.</p>
+        </div>
+
+        <div class="sidebar-progress card">
+          <div class="progress-row">
+            <strong id="progressLabel">Lesson 1 of 21</strong>
+            <span id="progressPercent">5%</span>
+          </div>
+          <div class="progress-bar"><div id="progressFill" class="progress-fill"></div></div>
+          <p id="progressMeta" class="small muted">Start with the quiz gate, then unlock the lesson body.</p>
+        </div>
+
+        <nav id="lessonNav" class="lesson-nav card"></nav>
+      </aside>
+
+      <main class="main">
+        <header class="hero card">
+          <div class="hero-top">
+            <span id="lessonChip" class="chip">Lesson 1</span>
+            <span id="statusChip" class="chip chip-muted">Ready</span>
+          </div>
+          <h2 id="heroTitle">Loading…</h2>
+          <div class="raccoon-callout">
+            <div class="raccoon-face">🦝</div>
+            <div>
+              <strong>Code the Raccoon</strong>
+              <p id="heroGuide">Get the boundary right first. The rest gets easier when the structure is honest.</p>
+            </div>
+          </div>
+        </header>
+
+        <section id="lockBanner" class="card banner hidden"></section>
+        <section id="quizCard" class="card"></section>
+        <section id="lessonBody" class="lesson-body"></section>
+      </main>
+    </div>
+
+    <script src="./lessons-data.js"></script>
+    <script src="./app.js"></script>
+  </body>
+</html>

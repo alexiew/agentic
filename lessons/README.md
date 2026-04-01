@@ -48,7 +48,9 @@ Production files:
 - `AGENTIC_ENGINEERING_AUDIT.md` — curriculum quality / keep-revise-drop guidance
 - `AGENTIC_ENGINEERING_TEMPLATE.md` — the lesson template
 - `tinylabs/` — interactive demos / reality checks
-- `prototype/` — lesson UI experiments
+- `app/` — reusable lesson experience layer (quiz gate, lesson body, TinyLab embed, progression UI)
+- `build-lessons-data.mjs` — generates `app/lessons-data.js` from the canonical lesson markdown
+- `prototype/` — older lesson UI experiments / one-off prototypes
 
 Distribution state:
 - `DELIVERY_STATE.json`
