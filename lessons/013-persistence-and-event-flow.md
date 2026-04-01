@@ -43,14 +43,17 @@ Useful questions:
 
 ## TinyLab
 Use:
-`lessons/tinylabs/013-persistence-ledger.html`
+`lessons/tinylabs/013-persistence-and-event-flow.html`
 
-Then compare with:
-`lessons/tinylabs/014-event-flow-timeline.html`
+What to do:
+- test temporary vs persistent state
+- run good and bad event orders
+- refresh and compare what survives and what only looked successful
 
 What to notice:
 - some values survive, some vanish
 - the same system components produce different outcomes depending on order
+- visible success is not the same as durable success
 
 ## Prompt your agent
 ```text

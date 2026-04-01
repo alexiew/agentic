@@ -43,14 +43,17 @@ Useful questions:
 
 ## TinyLab
 Use:
-`lessons/tinylabs/015-error-paths.html`
+`lessons/tinylabs/014-error-handling-and-observability.html`
 
-Then compare with:
-`lessons/tinylabs/016-observability-probe.html`
+What to do:
+- choose how failure is represented
+- choose how much evidence the system leaves behind
+- run the failing scrape and compare diagnosis quality
 
 What to notice:
 - failure needs a shape
 - visibility turns guesswork into diagnosis
+- handling and observability are much stronger together than apart
 
 ## Prompt your agent
 ```text

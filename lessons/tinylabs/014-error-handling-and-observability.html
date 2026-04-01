@@ -1,0 +1,121 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>TinyLab 014 — Error Handling and Observability</title>
+    <style>
+      :root { color-scheme: dark; --bg:#081018; --panel:#101923; --panel-2:#172331; --text:#eef7ff; --muted:#a7bacf; --border:#2d3f52; --good:#22c55e; --warn:#f59e0b; --bad:#f87171; }
+      *{box-sizing:border-box} body{margin:0;font-family:Inter,ui-sans-serif,system-ui,sans-serif;background:linear-gradient(180deg,#03070b 0%,#081018 100%);color:var(--text);min-height:100vh}
+      .wrap{max-width:1240px;margin:0 auto;padding:28px 20px 56px}.hero,.panel{background:rgba(16,25,35,.94);border:1px solid var(--border);border-radius:18px;padding:22px}.hero{margin-bottom:18px}
+      p,li{color:var(--muted);line-height:1.55} h1,h2,h3,p{margin-top:0}.pill{display:inline-block;padding:4px 9px;border-radius:999px;background:rgba(245,158,11,.13);border:1px solid rgba(245,158,11,.28);color:#fde68a;font-size:.78rem;margin-right:8px}
+      .grid{display:grid;grid-template-columns:.95fr 1.05fr;gap:18px}.choice{background:var(--panel-2);border:1px solid var(--border);border-radius:14px;padding:14px;margin-bottom:12px}.choice-list{display:grid;gap:8px;margin-top:10px}label.item{display:flex;gap:10px;align-items:flex-start;background:#111b2a;border:1px solid #2a3550;border-radius:12px;padding:10px 12px;color:#dde7fb}
+      .actions{display:flex;flex-wrap:wrap;gap:10px;margin-top:14px}button{appearance:none;border:1px solid var(--border);background:var(--panel-2);color:var(--text);border-radius:12px;padding:10px 14px;font:inherit;font-weight:600;cursor:pointer}button:hover{border-color:#8397b3;background:#223243}button.primary{background:#5b3a05;border-color:#d97706;color:#fffbeb}
+      .stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin-bottom:16px}.stat{background:var(--panel-2);border:1px solid var(--border);border-radius:14px;padding:14px}.stat-label{font-size:.76rem;text-transform:uppercase;letter-spacing:.06em;color:var(--muted);margin-bottom:6px}.stat-value{font-size:1.7rem;font-weight:700;color:white}
+      .box,.log,.code{background:#0b1320;border:1px solid #223244;border-radius:14px;padding:14px}.log{min-height:92px;white-space:pre-wrap;font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:.9rem;color:#dce7ff}.code{white-space:pre-wrap;font-family:ui-monospace,SFMono-Regular,Menlo,monospace}
+      .status-good{color:var(--good)} .status-warn{color:var(--warn)} .status-bad{color:var(--bad)}
+      @media (max-width:960px){.grid,.stats{grid-template-columns:1fr}}
+    </style>
+  </head>
+  <body>
+    <div class="wrap">
+      <section class="hero">
+        <div class="pill">TinyLab 014</div>
+        <h1>Error Handling and Observability — shape failure, then make it visible</h1>
+        <p>Choose how the system responds to failure and how much evidence it leaves behind. Then compare how easy the problem is to diagnose.</p>
+      </section>
+      <div class="grid">
+        <section class="panel">
+          <h2>1. Configure failure behavior</h2>
+          <div class="choice">
+            <strong>Error handling</strong>
+            <div class="choice-list">
+              <label class="item"><input type="radio" name="errorMode" value="opaque" /> <span>Return vague failure like <code>failed</code>.</span></label>
+              <label class="item"><input type="radio" name="errorMode" value="structured" checked /> <span>Return a structured error with type and reason.</span></label>
+            </div>
+          </div>
+          <div class="choice">
+            <strong>Observability</strong>
+            <div class="choice-list">
+              <label class="item"><input type="radio" name="observeMode" value="silent" /> <span>Minimal logs. Just “run started” and “failed”.</span></label>
+              <label class="item"><input type="radio" name="observeMode" value="visible" checked /> <span>Stage logs and failure context are visible.</span></label>
+            </div>
+          </div>
+          <div class="actions">
+            <button id="presetWeak">Load weak setup</button>
+            <button id="presetStrong">Load strong setup</button>
+            <button id="runBtn" class="primary">Run failing scrape</button>
+          </div>
+        </section>
+        <section class="panel">
+          <h2>2. Inspect the result</h2>
+          <div class="stats">
+            <div class="stat"><div class="stat-label">Failure clarity</div><div class="stat-value" id="clarity">High</div></div>
+            <div class="stat"><div class="stat-label">Debug speed</div><div class="stat-value" id="debugSpeed">Fast</div></div>
+            <div class="stat"><div class="stat-label">Guesswork</div><div class="stat-value" id="guesswork">Low</div></div>
+          </div>
+          <h3>Error output</h3>
+          <div class="code" id="errorOut"></div>
+          <h3 style="margin-top:14px;">Observable trace</h3>
+          <div class="code" id="traceOut"></div>
+          <h3 style="margin-top:14px;">Diagnosis</h3>
+          <div class="box" id="analysis"></div>
+          <h3 style="margin-top:14px;">Event log</h3>
+          <div class="log" id="log"></div>
+        </section>
+      </div>
+    </div>
+    <script>
+      const clarityEl = document.getElementById('clarity');
+      const debugSpeedEl = document.getElementById('debugSpeed');
+      const guessworkEl = document.getElementById('guesswork');
+      const errorOutEl = document.getElementById('errorOut');
+      const traceOutEl = document.getElementById('traceOut');
+      const analysisEl = document.getElementById('analysis');
+      const logEl = document.getElementById('log');
+      function log(message){ const stamp=new Date().toLocaleTimeString('en-GB'); logEl.textContent=`[${stamp}] ${message}\n`+logEl.textContent; }
+      function getValue(name){ return document.querySelector(`input[name="${name}"]:checked`)?.value; }
+      function runScenario(){
+        const errorMode = getValue('errorMode');
+        const observeMode = getValue('observeMode');
+        const structured = errorMode === 'structured';
+        const visible = observeMode === 'visible';
+        errorOutEl.textContent = structured
+          ? JSON.stringify({ ok:false, stage:'save', reason:'duplicate key on identifier 115224115' }, null, 2)
+          : 'failed';
+        traceOutEl.textContent = visible
+          ? ['[scrape] fetch start','[scrape] extracted 58 rows','[scrape] normalized 58 rows','[scrape] filtered to 3 relevant','[scrape] save failed: duplicate key on identifier 115224115'].join('\n')
+          : ['run scraper','...','failed'].join('\n');
+        if (structured && visible) {
+          clarityEl.textContent='High'; clarityEl.className='stat-value status-good';
+          debugSpeedEl.textContent='Fast'; debugSpeedEl.className='stat-value status-good';
+          guessworkEl.textContent='Low'; guessworkEl.className='stat-value status-good';
+          analysisEl.innerHTML='<strong class="status-good">Failure is manageable.</strong><p style="margin-top:8px; color:var(--muted);">The system says what failed and leaves a trail showing where. That turns failure into diagnosis.</p>';
+        } else if (structured || visible) {
+          clarityEl.textContent='Medium'; clarityEl.className='stat-value status-warn';
+          debugSpeedEl.textContent='Okay'; debugSpeedEl.className='stat-value status-warn';
+          guessworkEl.textContent='Medium'; guessworkEl.className='stat-value status-warn';
+          analysisEl.innerHTML='<strong class="status-warn">Better, but incomplete.</strong><p style="margin-top:8px; color:var(--muted);">You improved either the error shape or the trace, but not both. That still leaves unnecessary guessing.</p>';
+        } else {
+          clarityEl.textContent='Low'; clarityEl.className='stat-value status-bad';
+          debugSpeedEl.textContent='Slow'; debugSpeedEl.className='stat-value status-bad';
+          guessworkEl.textContent='High'; guessworkEl.className='stat-value status-bad';
+          analysisEl.innerHTML='<strong class="status-bad">This is failure without guidance.</strong><p style="margin-top:8px; color:var(--muted);">The system failed, but it did not explain itself. Debugging now becomes archaeology.</p>';
+        }
+      }
+      function setPreset(kind){
+        const values = kind === 'weak' ? {errorMode:'opaque', observeMode:'silent'} : {errorMode:'structured', observeMode:'visible'};
+        document.querySelector(`input[name="errorMode"][value="${values.errorMode}"]`).checked = true;
+        document.querySelector(`input[name="observeMode"][value="${values.observeMode}"]`).checked = true;
+        runScenario();
+        log(`Loaded ${kind} setup.`);
+      }
+      document.querySelectorAll('input[type="radio"]').forEach((input)=>input.addEventListener('change', ()=>{ runScenario(); log(`Changed ${input.name} to ${input.value}.`); }));
+      document.getElementById('presetWeak').addEventListener('click', ()=>setPreset('weak'));
+      document.getElementById('presetStrong').addEventListener('click', ()=>setPreset('strong'));
+      document.getElementById('runBtn').addEventListener('click', ()=>{ runScenario(); log('Ran failing scrape simulation.'); });
+      runScenario();
+      log('TinyLab ready. Failure becomes useful only when it has a shape and leaves evidence.');
+    </script>
+  </body>
+</html>

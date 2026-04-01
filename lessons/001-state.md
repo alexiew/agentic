@@ -44,7 +44,7 @@ Questions that reveal state:
 
 ## TinyLab
 Use:
-`lessons/tinylabs/001-state-machine.html`
+`lessons/tinylabs/001-state-counter.html`
 
 What to do:
 - click the controls

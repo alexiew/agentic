@@ -40,6 +40,11 @@ When shipping, ask:
 Use:
 `lessons/tinylabs/021-shipping-checklist.html`
 
+What to do:
+- choose scope, reliability target, reality check, and durable agent instruction
+- compare a risky shipping plan with a disciplined one
+- see how those choices change ship readiness
+
 ## Prompt your agent
 ```text
 Help me turn this idea into the smallest real tool worth shipping.

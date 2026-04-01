@@ -56,7 +56,7 @@ Questions that reveal abstraction quality:
 
 ## TinyLab
 Use:
-`lessons/tinylabs/002-abstraction-levels.html`
+`lessons/tinylabs/002-abstraction-shipping.html`
 
 What to do:
 - move between different abstraction levels
