@@ -18,11 +18,15 @@ const lockBanner = document.getElementById('lockBanner');
 function loadState() {
   try {
     const raw = localStorage.getItem(STORAGE_KEY);
-    if (!raw) return { quizResults: {}, locks: {} };
+    if (!raw) return { quizResults: {}, quickCheckResults: {}, locks: {} };
     const parsed = JSON.parse(raw);
-    return { quizResults: parsed.quizResults || {}, locks: parsed.locks || {} };
+    return {
+      quizResults: parsed.quizResults || {},
+      quickCheckResults: parsed.quickCheckResults || {},
+      locks: parsed.locks || {},
+    };
   } catch {
-    return { quizResults: {}, locks: {} };
+    return { quizResults: {}, quickCheckResults: {}, locks: {} };
   }
 }
 
@@ -228,18 +232,34 @@ function sectionCard(title, bodyHtml, extraClass = '') {
 
 function renderQuickCheck(lesson) {
   if (!lesson.quickCheck?.length) return '';
-  const questionsHtml = lesson.quickCheck.map((question, index) => `
-    <div class="quiz-question">
-      <div class="question-title">${index + 1}. ${question.prompt}</div>
-      ${question.options.map((option) => `
-        <label class="option">
-          <input type="radio" name="quick-${lesson.number}-${index}" />
-          <span><strong>${option.id}.</strong> ${option.text}</span>
-        </label>
-      `).join('')}
-    </div>
-  `).join('');
-  return sectionCard('Quick check', questionsHtml);
+  const priorResult = state.quickCheckResults[lesson.number];
+  const submitted = !!priorResult?.submitted;
+  const questionsHtml = lesson.quickCheck.map((question, index) => {
+    const feedback = priorResult?.answers?.[index] || {};
+    const selectedId = feedback.selectedId;
+    return `
+      <div class="quiz-question">
+        <div class="question-title">${index + 1}. ${question.prompt}</div>
+        ${question.options.map((option) => {
+          const classes = ['option'];
+          if (submitted && option.correct) classes.push('correct');
+          if (submitted && selectedId === option.id && !option.correct) classes.push('incorrect');
+          return `
+            <label class="${classes.join(' ')}">
+              <input ${submitted ? 'disabled' : ''} type="radio" name="quick-${lesson.number}-${index}" value="${option.id}" ${selectedId === option.id ? 'checked' : ''} />
+              <span><strong>${option.id}.</strong> ${option.text}</span>
+            </label>
+          `;
+        }).join('')}
+      </div>
+    `;
+  }).join('');
+
+  const footer = submitted
+    ? `<div class="feedback ${priorResult.wrongCount > 0 ? 'error' : 'success'}"><strong>${priorResult.wrongCount} wrong.</strong> Answers revealed above.</div>`
+    : `<div class="button-row"><button class="primary" id="submitQuickCheckBtn">Check answers</button></div><div id="quickCheckFeedback"></div>`;
+
+  return sectionCard('Quick check', `${questionsHtml}${footer}`);
 }
 
 function renderLessonBody(lesson) {
@@ -289,10 +309,51 @@ function renderLessonBody(lesson) {
     });
   });
 
+  const submitQuickCheckBtn = document.getElementById('submitQuickCheckBtn');
+  if (submitQuickCheckBtn) {
+    submitQuickCheckBtn.addEventListener('click', () => submitQuickCheck(lesson));
+  }
+
   const prevBtn = document.getElementById('prevLessonBtn');
   const nextBtn = document.getElementById('nextLessonBtn');
   if (prevBtn) prevBtn.addEventListener('click', () => goToLesson(lesson.number - 1));
   if (nextBtn) nextBtn.addEventListener('click', () => goToLesson(lesson.number + 1));
+}
+
+function submitQuickCheck(lesson) {
+  const questions = lesson.quickCheck || [];
+  const answers = [];
+  let unanswered = 0;
+  let wrongCount = 0;
+
+  questions.forEach((question, index) => {
+    const selected = document.querySelector(`input[name="quick-${lesson.number}-${index}"]:checked`);
+    if (!selected) {
+      unanswered += 1;
+      answers.push({ selectedId: null });
+      return;
+    }
+    const correct = question.options.find((option) => option.correct);
+    const selectedId = selected.value;
+    const isCorrect = selectedId === correct?.id;
+    if (!isCorrect) wrongCount += 1;
+    answers.push({ selectedId, correctId: correct?.id, isCorrect });
+  });
+
+  const feedbackEl = document.getElementById('quickCheckFeedback');
+  if (unanswered > 0) {
+    if (feedbackEl) feedbackEl.innerHTML = '<div class="feedback error">Answer all quick check questions before checking answers.</div>';
+    return;
+  }
+
+  state.quickCheckResults[lesson.number] = {
+    submitted: true,
+    wrongCount,
+    answers,
+    submittedAt: Date.now(),
+  };
+  saveState();
+  renderApp(lesson.number);
 }
 
 function escapeHtml(text) {
