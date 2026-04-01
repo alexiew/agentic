@@ -1,0 +1,44 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>TinyLab 008 — Invariants</title>
+  <style>
+    :root { color-scheme: light dark; --bg:#0b1020; --panel:#121933; --muted:#9fb0d1; --text:#eef3ff; --accent:#7cc4ff; --good:#8df0b0; --bad:#ffb086; --border:#2a3566; }
+    body { margin:0; font-family:ui-sans-serif,system-ui,sans-serif; background:var(--bg); color:var(--text); }
+    .wrap { max-width:1050px; margin:0 auto; padding:24px; }
+    .card { background:var(--panel); border:1px solid var(--border); border-radius:14px; padding:16px; margin-top:16px; }
+    pre { background:#0e1430; border:1px solid var(--border); border-radius:10px; padding:12px; white-space:pre-wrap; }
+    .good { color:var(--good); } .bad { color:var(--bad); } p { color:var(--muted); }
+  </style>
+</head>
+<body>
+<div class="wrap">
+  <h1>TinyLab 008 — Invariants</h1>
+  <p>These records look similar, but only some preserve the truths the system actually needs.</p>
+  <div class="card"><pre id="out"></pre></div>
+</div>
+<script>
+const sample = [
+  { identifier: '115224115', title: 'Textile Vollversorgung', deepLink: 'https://example.com/1' },
+  { identifier: '', title: 'Laundry Services', deepLink: 'https://example.com/2' },
+  { identifier: '115224117', title: 'Missing link', deepLink: '' }
+];
+function validate(record) {
+  const errors = [];
+  if (!record.identifier) errors.push('identifier missing');
+  if (!record.deepLink) errors.push('deepLink missing');
+  return errors;
+}
+const lines = [];
+for (const record of sample) {
+  const errors = validate(record);
+  lines.push(JSON.stringify(record));
+  lines.push(errors.length ? `FAIL -> ${errors.join(', ')}` : 'PASS -> invariants preserved');
+  lines.push('');
+}
+document.getElementById('out').textContent = lines.join('\n');
+</script>
+</body>
+</html>

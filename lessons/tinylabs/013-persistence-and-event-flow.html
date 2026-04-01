@@ -1,0 +1,106 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>TinyLab 013 — Persistence and Event Flow</title>
+    <style>
+      :root { color-scheme: dark; --bg:#081018; --panel:#101923; --panel-2:#172331; --text:#eef7ff; --muted:#a7bacf; --border:#2d3f52; --good:#22c55e; --warn:#f59e0b; --bad:#f87171; }
+      *{box-sizing:border-box} body{margin:0;font-family:Inter,ui-sans-serif,system-ui,sans-serif;background:linear-gradient(180deg,#03070b 0%,#081018 100%);color:var(--text);min-height:100vh}
+      .wrap{max-width:1240px;margin:0 auto;padding:28px 20px 56px}.hero,.panel{background:rgba(16,25,35,.94);border:1px solid var(--border);border-radius:18px;padding:22px}.hero{margin-bottom:18px}
+      p,li{color:var(--muted);line-height:1.55} h1,h2,h3,p{margin-top:0}.pill{display:inline-block;padding:4px 9px;border-radius:999px;background:rgba(56,189,248,.13);border:1px solid rgba(56,189,248,.28);color:#bae6fd;font-size:.78rem;margin-right:8px}
+      .grid{display:grid;grid-template-columns:.95fr 1.05fr;gap:18px}.actions{display:flex;flex-wrap:wrap;gap:10px;margin-bottom:14px}button{appearance:none;border:1px solid var(--border);background:var(--panel-2);color:var(--text);border-radius:12px;padding:10px 14px;font:inherit;font-weight:600;cursor:pointer}button:hover{border-color:#8397b3;background:#223243}button.primary{background:#0f4c63;border-color:#0891b2;color:#e0f2fe}
+      .stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin-bottom:16px}.stat{background:var(--panel-2);border:1px solid var(--border);border-radius:14px;padding:14px}.stat-label{font-size:.76rem;text-transform:uppercase;letter-spacing:.06em;color:var(--muted);margin-bottom:6px}.stat-value{font-size:1.7rem;font-weight:700;color:white}
+      .box,.log{background:#0b1320;border:1px solid #223244;border-radius:14px;padding:14px}.log{min-height:92px;white-space:pre-wrap;font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:.9rem;color:#dce7ff}
+      .code{background:#0c1422;border:1px solid #223244;border-radius:12px;padding:12px;white-space:pre-wrap;font-family:ui-monospace,SFMono-Regular,Menlo,monospace}
+      .status-good{color:var(--good)} .status-warn{color:var(--warn)} .status-bad{color:var(--bad)}
+      @media (max-width:960px){.grid,.stats{grid-template-columns:1fr}}
+    </style>
+  </head>
+  <body>
+    <div class="wrap">
+      <section class="hero">
+        <div class="pill">TinyLab 013</div>
+        <h1>Persistence and Event Flow — same actions, different consequences</h1>
+        <p>Choose an event order and decide whether changes are temporary or persistent. Then refresh. This lab is about two questions together: <strong>what survives</strong> and <strong>what must happen before what</strong>.</p>
+      </section>
+      <div class="grid">
+        <section class="panel">
+          <h2>1. Drive the system</h2>
+          <div class="actions">
+            <button id="goodFlow">Run good submit flow</button>
+            <button id="badFlow">Run bad submit flow</button>
+            <button id="tempOnly">Save draft temporarily</button>
+            <button id="persistDraft">Persist draft</button>
+            <button id="clearAll" class="primary">Clear everything</button>
+          </div>
+          <div class="code" id="timeline"></div>
+          <h3 style="margin-top:14px;">What to try</h3>
+          <ul>
+            <li>Run <strong>temporary save</strong>, then refresh.</li>
+            <li>Run <strong>persistent save</strong>, then refresh.</li>
+            <li>Compare good vs bad submit order.</li>
+          </ul>
+        </section>
+        <section class="panel">
+          <h2>2. Read the state of the system</h2>
+          <div class="stats">
+            <div class="stat"><div class="stat-label">Temporary draft count</div><div class="stat-value" id="tempCount">0</div></div>
+            <div class="stat"><div class="stat-label">Persistent draft count</div><div class="stat-value" id="persistCount">0</div></div>
+            <div class="stat"><div class="stat-label">Flow quality</div><div class="stat-value" id="flowQuality">Good</div></div>
+          </div>
+          <div class="box" id="analysis"></div>
+          <h3 style="margin-top:14px;">Event log</h3>
+          <div class="log" id="log"></div>
+        </section>
+      </div>
+    </div>
+    <script>
+      let tempCount = 0;
+      const key = 'tinylab-013-persist-count';
+      const timelineEl = document.getElementById('timeline');
+      const tempCountEl = document.getElementById('tempCount');
+      const persistCountEl = document.getElementById('persistCount');
+      const flowQualityEl = document.getElementById('flowQuality');
+      const analysisEl = document.getElementById('analysis');
+      const logEl = document.getElementById('log');
+      function persisted(){ return Number(localStorage.getItem(key) || 0); }
+      function log(message){ const stamp=new Date().toLocaleTimeString('en-GB'); logEl.textContent=`[${stamp}] ${message}\n`+logEl.textContent; }
+      function render(flow='good', lines=['System idle.']) {
+        tempCountEl.textContent = String(tempCount);
+        persistCountEl.textContent = String(persisted());
+        flowQualityEl.textContent = flow === 'good' ? 'Good' : flow === 'bad' ? 'Fragile' : 'Mixed';
+        flowQualityEl.className = `stat-value ${flow === 'good' ? 'status-good' : flow === 'bad' ? 'status-bad' : 'status-warn'}`;
+        timelineEl.textContent = lines.join('\n');
+        analysisEl.innerHTML = flow === 'good'
+          ? '<strong class="status-good">Clean order.</strong><p style="margin-top:8px; color:var(--muted);">Validate first, persist second, update the UI last. The system only announces success after the durable state is real.</p>'
+          : flow === 'bad'
+          ? '<strong class="status-bad">The UI lies first.</strong><p style="margin-top:8px; color:var(--muted);">If you update visible state before the durable write succeeds, the system can look correct while reality is still wrong.</p>'
+          : '<strong class="status-warn">You changed survival, not just value.</strong><p style="margin-top:8px; color:var(--muted);">Temporary state disappears on refresh. Persistent state becomes part of the next run.</p>';
+      }
+      document.getElementById('goodFlow').addEventListener('click', () => {
+        render('good', ['click submit','→ validate draft','→ persist record','→ update UI','→ show success']);
+        log('Ran good flow: success comes after persistence.');
+      });
+      document.getElementById('badFlow').addEventListener('click', () => {
+        render('bad', ['click submit','→ update UI immediately','→ persistence fails later','→ user thinks it worked','→ refresh reveals the truth']);
+        log('Ran bad flow: visible success happened before durable success.');
+      });
+      document.getElementById('tempOnly').addEventListener('click', () => {
+        tempCount += 1;
+        render('mixed', ['save draft temporarily','→ state changes in memory only','→ refresh will erase this']);
+        log('Incremented temporary draft count. Refresh to see it vanish.');
+      });
+      document.getElementById('persistDraft').addEventListener('click', () => {
+        localStorage.setItem(key, String(persisted() + 1));
+        render('mixed', ['persist draft','→ durable state updated','→ next run can restore it']);
+        log('Incremented persistent draft count. Refresh to see it survive.');
+      });
+      document.getElementById('clearAll').addEventListener('click', () => {
+        tempCount = 0; localStorage.removeItem(key); render('good', ['System reset.']); log('Cleared temporary and persistent state.');
+      });
+      render();
+      log('TinyLab ready. Test both the order of events and the survival of state.');
+    </script>
+  </body>
+</html>

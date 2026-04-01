@@ -1,0 +1,15 @@
+{
+  "name": "agentic-engineering-for-builders",
+  "version": "0.1.0",
+  "private": true,
+  "description": "A local-first training app for learning agentic software engineering through lessons, TinyLabs, and gated progression.",
+  "type": "module",
+  "scripts": {
+    "build": "node lessons/build-lessons-data.mjs",
+    "start": "node lessons/app-server.mjs",
+    "dev": "node lessons/build-lessons-data.mjs && node lessons/app-server.mjs"
+  },
+  "engines": {
+    "node": ">=20"
+  }
+}

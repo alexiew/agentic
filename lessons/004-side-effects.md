@@ -1,133 +1,93 @@
 # 004 — Side Effects
 
+## Previous lesson quiz
+1. A transformation is:
+   - A. a random code shortcut
+   - B. the change from input to output ✅
+   - C. a database schema only
+   - D. a styling decision
+
+2. Why are clear transformations useful?
+   - A. because they remove the need for debugging
+   - B. because they are easier to test, compose, and inspect ✅
+   - C. because they guarantee correct architecture
+   - D. because they replace state
+
+## Title
+Side Effects
+
 ## Core idea
-
-A side effect happens when a function does more than just take an input and return an output.
-It changes something outside itself.
-
-## Why it matters
-
-Side effects are where code often stops feeling clean and starts feeling slippery.
-They are necessary in real software, but they also make reasoning harder.
-
-## Mental model
-
-Yesterday's lesson was about **functions** as small named machines:
-- input goes in
-- operation happens
-- output comes out
-
-A side effect is what happens when that machine also reaches outside itself and changes the world around it.
+A side effect is when code changes something outside the function’s local calculation.
 
 Examples:
-- updating a variable outside the function
-- changing the UI
-- writing to a database
+- saving to a database
+- writing to a file
 - sending a network request
-- mutating an array or object that other code also uses
+- changing shared state
+- printing logs
 
-So a useful contrast is:
+Pure transformation changes data.
+A side effect changes the world around the code.
 
-### Pure function
-- input → output
-- nothing else changes
+## Why it matters
+Side effects are where software becomes real.
+They are also where many systems become messy.
 
-### Function with side effects
-- input → output
-- **and** some outside state changes too
+If transformations and side effects are mixed together carelessly, debugging gets harder and agent-generated code drifts faster.
 
-That extra change is what makes the function harder to reason about.
-Because now, to understand what happened, you have to track:
-- the return value
-- and the hidden consequences
+## In practice
+Examples of side effects:
+- saving shortlisted tenders
+- sending a message to a user
+- modifying a settings file
+- updating a remote API
 
-That is why side effects are such an important concept.
-They are one of the main reasons programs feel more complex than the code looks at first glance.
+Useful questions:
+- What is this function changing outside itself?
+- Should that change happen here or later?
+- Can the transformation happen first and the side effect later?
 
-## Tiny example
+## TinyLab
+Use:
+`lessons/tinylabs/004-side-effects-toggle.html`
 
-### Pure version
+What to do:
+- compare a pure transformation with a version that also changes outside state
+- trigger both versions
+- observe what becomes harder to predict
 
-```js
-function addOne(x) {
-  return x + 1;
-}
+What to notice:
+- side effects are necessary, but they should be visible
+- hidden side effects make code harder to trust
+
+## Prompt your agent
+```text
+Review this feature design and separate pure transformations from side effects.
+Show me:
+1. which steps are pure,
+2. which steps touch outside systems,
+3. where the side effects should happen,
+4. and what risks come from mixing them too early.
 ```
 
-This is easy to reason about.
-For the same input, you always know what comes out.
-
-### Side-effect version
-
-```js
-let counter = 0;
-
-function addOneAndTrack(x) {
-  counter = counter + 1;
-  return x + 1;
-}
+## Add to your instructions
+```text
+Keep pure transformations separate from side effects whenever possible, and make side effects explicit.
 ```
 
-Now the function does two things:
-- returns a value
-- changes outside state (`counter`)
+## Quick check
+1. Which of these is a side effect?
+   - A. converting a string to lowercase
+   - B. filtering a list
+   - C. writing a row into a database ✅
+   - D. renaming a variable
 
-That means calling it changes the world beyond its return value.
+2. Why are hidden side effects dangerous?
+   - A. They make systems harder to reason about ✅
+   - B. They make code shorter
+   - C. They remove the need for observability
+   - D. They improve reliability
 
-## Common mistake
-
-Thinking side effects are "bad" and pure functions are "good" in some absolute way.
-
-That is too simple.
-
-Real software needs side effects all the time:
-- save the form
-- send the email
-- render the UI
-- write the log
-- fetch the data
-
-The real lesson is not:
-> never use side effects
-
-The real lesson is:
-> know when they are happening, isolate them when possible, and do not hide them carelessly inside code that looks pure.
-
-A function with a side effect becomes dangerous when:
-- its name does not reveal the side effect
-- the side effect changes shared state unexpectedly
-- calling it twice behaves differently because of hidden mutation
-
-## TinyLab / demo
-
-Use the interactive TinyLab in:
-
-`lessons/tinylabs/004-side-effects-lab.html`
-
-This lab compares:
-- a pure function
-- a side-effecting function
-
-You will see:
-- the same input can still produce the same output
-- but the outside world can change anyway
-- repeated calls become harder to reason about when side effects accumulate
-
-Prompts:
-- Which part is the output, and which part is the side effect?
-- Why does the log or external counter change even when the function seems simple?
-- Why are repeated calls more predictable in the pure version?
-- When are side effects necessary, and when are they just hidden mess?
-
-## Where we'll use it soon
-
-Everywhere real software touches reality:
-- buttons
-- forms
-- API calls
-- saving data
-- UI updates
-- background jobs
-
-Understanding side effects is one of the keys to understanding why small apps feel easy and larger apps become subtle.
-It is also one of the keys to debugging.
+## Next connection
+Tomorrow is **Pipelines**.
+Once you can separate transformations from side effects, the next step is arranging them into clear stages.

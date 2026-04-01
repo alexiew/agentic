@@ -1,0 +1,22 @@
+# Local OpenClaw / workspace state
+.openclaw/
+
+# Personal agent/workspace identity files
+AGENTS.md
+BOOTSTRAP.md
+CODEX.md
+HEARTBEAT.md
+IDENTITY.md
+SOUL.md
+TOOLS.md
+USER.md
+MEMORY.md
+memory/
+
+# App/runtime state
+lessons/.data/
+lessons/DELIVERY_STATE.json
+
+# OS/editor noise
+.DS_Store
+*.log

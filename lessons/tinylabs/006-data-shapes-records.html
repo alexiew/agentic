@@ -1,0 +1,66 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>TinyLab 006 — Data Shapes</title>
+  <style>
+    :root { color-scheme: light dark; --bg:#0b1020; --panel:#121933; --muted:#9fb0d1; --text:#eef3ff; --accent:#7cc4ff; --border:#2a3566; }
+    body { margin:0; font-family:ui-sans-serif,system-ui,sans-serif; background:var(--bg); color:var(--text); }
+    .wrap { max-width:1100px; margin:0 auto; padding:24px; }
+    .card { background:var(--panel); border:1px solid var(--border); border-radius:14px; padding:16px; margin-top:16px; }
+    textarea, pre { width:100%; box-sizing:border-box; border-radius:10px; border:1px solid var(--border); background:#0e1430; color:var(--text); padding:12px; }
+    textarea { min-height:110px; resize:vertical; }
+    pre { min-height:120px; white-space:pre-wrap; word-break:break-word; }
+    button { border:1px solid var(--border); background:#16204a; color:var(--text); border-radius:999px; padding:10px 14px; margin-top:8px; cursor:pointer; }
+    p { color:var(--muted); }
+    .grid { display:grid; gap:16px; grid-template-columns:repeat(auto-fit,minmax(260px,1fr)); }
+  </style>
+</head>
+<body>
+<div class="wrap">
+  <h1>TinyLab 006 — Data Shapes</h1>
+  <p>Watch the same messy tender data become a structured record. The point is not prettiness — it is architectural clarity.</p>
+
+  <div class="card">
+    <h2>Messy input</h2>
+    <textarea id="raw">Textile Vollversorgung | Salus Altmark Holding gGmbH | 2026-04-10 | relevant
+Hospital laundry | Salus Altmark Holding gGmbH | 2026-04-14 | relevant
+Office paint job | City Works | 2026-05-01 | noise</textarea>
+    <button id="runBtn">Parse shape</button>
+  </div>
+
+  <div class="grid">
+    <div class="card"><h3>Raw lines</h3><pre id="lines"></pre></div>
+    <div class="card"><h3>Structured records</h3><pre id="records"></pre></div>
+    <div class="card"><h3>Stable fields</h3><pre id="fields"></pre></div>
+  </div>
+</div>
+<script>
+const raw = document.getElementById('raw');
+const lines = document.getElementById('lines');
+const records = document.getElementById('records');
+const fields = document.getElementById('fields');
+function parseLine(line) {
+  const [title, authority, deadline, label] = line.split('|').map(x => x.trim());
+  return { title, authority, deadline, relevant: label === 'relevant' };
+}
+function run() {
+  const rawLines = raw.value.split('\n').map(x => x.trim()).filter(Boolean);
+  const parsed = rawLines.map(parseLine);
+  lines.textContent = JSON.stringify(rawLines, null, 2);
+  records.textContent = JSON.stringify(parsed, null, 2);
+  fields.textContent = [
+    'Every record has: title, authority, deadline, relevant',
+    '',
+    'Ask yourself:',
+    '- Which fields are required?',
+    '- Which later stage depends on these names staying stable?',
+    '- If you asked an agent to build the next step, would this shape be clear enough?'
+  ].join('\n');
+}
+document.getElementById('runBtn').addEventListener('click', run);
+run();
+</script>
+</body>
+</html>

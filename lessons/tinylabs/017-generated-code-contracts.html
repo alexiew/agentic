@@ -1,0 +1,213 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>TinyLab 017 — Generated Code Contracts</title>
+    <style>
+      :root {
+        color-scheme: dark;
+        --bg: #0a0e18;
+        --panel: #121826;
+        --panel-2: #1a2335;
+        --text: #eef2ff;
+        --muted: #a7b0c9;
+        --border: #2f3a57;
+        --good: #22c55e;
+        --warn: #f59e0b;
+        --bad: #f87171;
+      }
+      * { box-sizing: border-box; }
+      body { margin:0; font-family:Inter,ui-sans-serif,system-ui,sans-serif; background:linear-gradient(180deg,#05070d 0%,#0f172a 100%); color:var(--text); min-height:100vh; }
+      .wrap { max-width:1220px; margin:0 auto; padding:28px 20px 56px; }
+      .hero,.panel { background:rgba(18,24,38,.94); border:1px solid var(--border); border-radius:18px; padding:22px; }
+      .hero { margin-bottom:18px; }
+      h1,h2,h3,p { margin-top:0; }
+      p, li { color:var(--muted); line-height:1.55; }
+      .pill { display:inline-block; padding:4px 9px; border-radius:999px; background:rgba(34,197,94,.12); border:1px solid rgba(34,197,94,.26); color:#bbf7d0; font-size:.78rem; margin-right:8px; }
+      .grid { display:grid; grid-template-columns: .95fr 1.05fr; gap:18px; }
+      .checklist { display:grid; gap:10px; }
+      label.item { display:flex; gap:10px; align-items:flex-start; background:var(--panel-2); border:1px solid var(--border); border-radius:12px; padding:10px 12px; color:#dde6ff; }
+      .actions { display:flex; flex-wrap:wrap; gap:10px; margin-top:14px; }
+      button, select { appearance:none; border:1px solid var(--border); background:var(--panel-2); color:var(--text); border-radius:12px; padding:10px 14px; font:inherit; }
+      button { font-weight:600; cursor:pointer; }
+      button:hover { border-color:#6d7da8; background:#22304a; }
+      button.primary { background:#14532d; border-color:#166534; color:#dcfce7; }
+      .stats { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:12px; margin-bottom:16px; }
+      .stat { background:var(--panel-2); border:1px solid var(--border); border-radius:14px; padding:14px; }
+      .stat-label { font-size:.76rem; text-transform:uppercase; letter-spacing:.06em; color:var(--muted); margin-bottom:6px; }
+      .stat-value { font-size:1.7rem; font-weight:700; color:white; }
+      .status-good { color:var(--good); }
+      .status-warn { color:var(--warn); }
+      .status-bad { color:var(--bad); }
+      .code, .result, .log { background:#0d1422; border:1px solid #26314b; border-radius:14px; padding:14px; }
+      .log { min-height:90px; white-space:pre-wrap; font-family:ui-monospace,SFMono-Regular,Menlo,monospace; font-size:.9rem; color:#dce6ff; }
+      .change { background:var(--panel-2); border:1px solid var(--border); border-radius:14px; padding:14px; margin-bottom:12px; }
+      @media (max-width:960px) { .grid,.stats { grid-template-columns:1fr; } }
+    </style>
+  </head>
+  <body>
+    <div class="wrap">
+      <section class="hero">
+        <div class="pill">TinyLab 017</div>
+        <h1>Contracts for Generated Code — decide what must not drift</h1>
+        <p>
+          Pick the contract clauses you want the agent to preserve, then test generated changes against that contract.
+          The point is not whether a change “works.” The point is whether it still fits the system.
+        </p>
+      </section>
+      <div class="grid">
+        <section class="panel">
+          <h2>1. Build the contract</h2>
+          <div class="checklist" id="contractList"></div>
+          <div class="actions">
+            <select id="changeSelect"></select>
+            <button id="runBtn" class="primary">Check change against contract</button>
+            <button id="presetStrong">Load strong contract</button>
+            <button id="presetWeak">Load weak contract</button>
+          </div>
+        </section>
+        <section class="panel">
+          <h2>2. Evaluate a generated change</h2>
+          <div class="stats">
+            <div class="stat"><div class="stat-label">Clauses selected</div><div class="stat-value" id="clauseCount">0</div></div>
+            <div class="stat"><div class="stat-label">Violations found</div><div class="stat-value" id="violationCount">0</div></div>
+            <div class="stat"><div class="stat-label">Review strength</div><div class="stat-value" id="reviewStrength">Weak</div></div>
+          </div>
+          <h3>Generated change</h3>
+          <div class="change" id="changeView"></div>
+          <h3>Contract result</h3>
+          <div class="result" id="resultView"></div>
+          <h3 style="margin-top:14px;">Event log</h3>
+          <div class="log" id="log"></div>
+        </section>
+      </div>
+    </div>
+
+    <script>
+      const clauses = [
+        { id:'links', text:'Preserve original source links.' },
+        { id:'schema', text:'Do not change the database schema.' },
+        { id:'interfaces', text:'Keep existing API/route interfaces stable.' },
+        { id:'validation', text:'Reject invalid input before persisting.' },
+        { id:'separation', text:'Keep filtering separate from extraction.' },
+      ];
+      const changes = [
+        {
+          id:'fast-hack',
+          title:'Fast hack: inline filtering inside extractor',
+          desc:'The generated code works on current examples, but moved filtering into the extraction step and removed a validation check.',
+          breaks:['validation','separation'],
+        },
+        {
+          id:'schema-drift',
+          title:'Schema drift: add nullable field to DB',
+          desc:'The change adds a new DB column and silently updates the persistence layer, while leaving the route contract alone.',
+          breaks:['schema'],
+        },
+        {
+          id:'safe-improvement',
+          title:'Safe improvement: better logging around existing save path',
+          desc:'The generated change adds error counts and clearer logs without changing schema, interfaces, or validation behavior.',
+          breaks:[],
+        },
+        {
+          id:'link-loss',
+          title:'Link loss: replace original source link with downloaded file URL',
+          desc:'The code still saves records, but no longer preserves the publication URL the user actually cares about.',
+          breaks:['links'],
+        },
+      ];
+      const state = {
+        selected: new Set(['links','schema','interfaces','validation','separation']),
+        changeId: 'fast-hack',
+      };
+      const contractListEl = document.getElementById('contractList');
+      const changeSelectEl = document.getElementById('changeSelect');
+      const clauseCountEl = document.getElementById('clauseCount');
+      const violationCountEl = document.getElementById('violationCount');
+      const reviewStrengthEl = document.getElementById('reviewStrength');
+      const changeViewEl = document.getElementById('changeView');
+      const resultViewEl = document.getElementById('resultView');
+      const logEl = document.getElementById('log');
+
+      function log(message) {
+        const stamp = new Date().toLocaleTimeString('en-GB');
+        logEl.textContent = `[${stamp}] ${message}\n` + logEl.textContent;
+      }
+      function renderChecklist() {
+        contractListEl.innerHTML = '';
+        clauses.forEach((clause) => {
+          const label = document.createElement('label');
+          label.className = 'item';
+          label.innerHTML = `<input type="checkbox" ${state.selected.has(clause.id) ? 'checked' : ''} data-id="${clause.id}" /> <span>${clause.text}</span>`;
+          contractListEl.appendChild(label);
+        });
+        contractListEl.querySelectorAll('input[type="checkbox"]').forEach((input) => {
+          input.addEventListener('change', (event) => {
+            const id = event.target.dataset.id;
+            if (event.target.checked) state.selected.add(id); else state.selected.delete(id);
+            evaluate();
+            log(`Changed contract clause: ${id} -> ${event.target.checked}`);
+          });
+        });
+      }
+      function renderChangeOptions() {
+        changeSelectEl.innerHTML = '';
+        changes.forEach((change) => {
+          const option = document.createElement('option');
+          option.value = change.id;
+          option.textContent = change.title;
+          if (change.id === state.changeId) option.selected = true;
+          changeSelectEl.appendChild(option);
+        });
+      }
+      function evaluate() {
+        const change = changes.find((item) => item.id === state.changeId);
+        const broken = change.breaks.filter((id) => state.selected.has(id));
+        clauseCountEl.textContent = String(state.selected.size);
+        violationCountEl.textContent = String(broken.length);
+
+        let strength = 'Weak';
+        let strengthClass = 'status-bad';
+        if (state.selected.size >= 4) { strength = 'Strong'; strengthClass = 'status-good'; }
+        else if (state.selected.size >= 2) { strength = 'Medium'; strengthClass = 'status-warn'; }
+        reviewStrengthEl.textContent = strength;
+        reviewStrengthEl.className = `stat-value ${strengthClass}`;
+
+        changeViewEl.innerHTML = `<strong>${change.title}</strong><p style="margin-top:8px; color:var(--muted);">${change.desc}</p>`;
+        if (!state.selected.size) {
+          resultViewEl.innerHTML = '<strong class="status-bad">No contract, no real review.</strong><p style="margin-top:8px; color:var(--muted);">Without explicit preservation rules, even dangerous changes can look acceptable.</p>';
+          return;
+        }
+        if (!broken.length) {
+          resultViewEl.innerHTML = '<strong class="status-good">Passes the selected contract.</strong><p style="margin-top:8px; color:var(--muted);">The change may still need normal review, but it does not violate the contract you defined.</p>';
+        } else {
+          const names = clauses.filter((clause) => broken.includes(clause.id)).map((clause) => clause.text).join('<br>');
+          resultViewEl.innerHTML = `<strong class="status-bad">Contract violations found.</strong><p style="margin-top:8px; color:var(--muted);">This change breaks:</p><div style="margin-top:8px;">${names}</div>`;
+        }
+      }
+      function setPreset(kind) {
+        state.selected = kind === 'strong'
+          ? new Set(['links','schema','interfaces','validation','separation'])
+          : new Set(['interfaces']);
+        renderChecklist();
+        evaluate();
+        log(`Loaded ${kind} contract preset.`);
+      }
+      changeSelectEl.addEventListener('change', (event) => {
+        state.changeId = event.target.value;
+        evaluate();
+        log(`Selected generated change: ${changes.find((item) => item.id === state.changeId).title}.`);
+      });
+      document.getElementById('runBtn').addEventListener('click', () => { evaluate(); log('Checked generated change against contract.'); });
+      document.getElementById('presetStrong').addEventListener('click', () => setPreset('strong'));
+      document.getElementById('presetWeak').addEventListener('click', () => setPreset('weak'));
+
+      renderChecklist();
+      renderChangeOptions();
+      evaluate();
+      log('TinyLab ready. Define what generated code must preserve before deciding whether it is acceptable.');
+    </script>
+  </body>
+</html>

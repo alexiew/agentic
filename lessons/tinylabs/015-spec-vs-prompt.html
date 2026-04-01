@@ -1,0 +1,224 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>TinyLab 015 — Specs vs Prompts</title>
+    <style>
+      :root {
+        color-scheme: dark;
+        --bg: #09111d;
+        --panel: #101827;
+        --panel-2: #172235;
+        --text: #eef4ff;
+        --muted: #a6b4cf;
+        --border: #2d3c59;
+        --accent: #60a5fa;
+        --good: #22c55e;
+        --warn: #f59e0b;
+        --bad: #f87171;
+      }
+      * { box-sizing: border-box; }
+      body { margin: 0; font-family: Inter, ui-sans-serif, system-ui, sans-serif; background: linear-gradient(180deg, #04070f 0%, #09111d 100%); color: var(--text); min-height: 100vh; }
+      .wrap { max-width: 1200px; margin: 0 auto; padding: 28px 20px 56px; }
+      .hero, .panel { background: rgba(16, 24, 39, 0.94); border: 1px solid var(--border); border-radius: 18px; padding: 22px; }
+      .hero { margin-bottom: 18px; }
+      h1, h2, h3, p { margin-top: 0; }
+      p, li { color: var(--muted); line-height: 1.55; }
+      .pill { display: inline-block; padding: 4px 9px; border-radius: 999px; background: rgba(96,165,250,.13); border:1px solid rgba(96,165,250,.28); color:#bfdbfe; font-size:.78rem; margin-right:8px; }
+      .grid { display: grid; grid-template-columns: 1fr 1fr; gap: 18px; }
+      .box { background: var(--panel-2); border: 1px solid var(--border); border-radius: 14px; padding: 14px; }
+      .choice-list { display: grid; gap: 10px; }
+      label.choice { display:flex; gap:10px; align-items:flex-start; background:#111a2b; border:1px solid #2a3550; border-radius:12px; padding:10px 12px; color:#dbe5fb; }
+      input[type="checkbox"] { margin-top: 3px; }
+      .actions { display:flex; flex-wrap:wrap; gap:10px; margin-top:14px; }
+      button { appearance:none; border:1px solid var(--border); background:var(--panel-2); color:var(--text); border-radius:12px; padding:10px 14px; font:inherit; font-weight:600; cursor:pointer; }
+      button:hover { border-color:#6b87b6; background:#22314c; }
+      button.primary { background:#11315e; border-color:#1d4ed8; color:#dbeafe; }
+      button.good { background:#123826; border-color:#166534; color:#dcfce7; }
+      .stats { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:12px; margin-bottom:16px; }
+      .stat { background: var(--panel-2); border:1px solid var(--border); border-radius:14px; padding:14px; }
+      .stat-label { font-size:.76rem; text-transform:uppercase; letter-spacing:.06em; color:var(--muted); margin-bottom:6px; }
+      .stat-value { font-size:1.7rem; font-weight:700; color:white; }
+      .status-good { color: var(--good); }
+      .status-warn { color: var(--warn); }
+      .status-bad { color: var(--bad); }
+      .code, .log { background:#0b1323; border:1px solid #24324b; border-radius:14px; padding:14px; white-space:pre-wrap; font-family:ui-monospace,SFMono-Regular,Menlo,monospace; }
+      .log { min-height: 96px; font-size:.9rem; color:#dbe4ff; }
+      .result-card { background:var(--panel-2); border:1px solid var(--border); border-radius:14px; padding:14px; }
+      @media (max-width: 960px) { .grid, .stats { grid-template-columns:1fr; } }
+    </style>
+  </head>
+  <body>
+    <div class="wrap">
+      <section class="hero">
+        <div class="pill">TinyLab 015</div>
+        <h1>Specs vs Prompts — separate motion from constraints</h1>
+        <p>
+          Build instructions for an agent. Put the right things in the <strong>prompt</strong> and the right things in the
+          <strong>spec</strong>, then see how much architectural drift remains.
+        </p>
+      </section>
+
+      <div class="grid">
+        <section class="panel">
+          <h2>1. Construct the request</h2>
+          <div class="box">
+            <h3>Goal candidates (prompt material)</h3>
+            <div class="choice-list" id="promptChoices"></div>
+          </div>
+          <div class="box" style="margin-top:14px;">
+            <h3>Constraint candidates (spec material)</h3>
+            <div class="choice-list" id="specChoices"></div>
+          </div>
+          <div class="actions">
+            <button id="presetWeak">Load weak request</button>
+            <button id="presetStrong" class="good">Load strong request</button>
+            <button id="evaluateBtn" class="primary">Evaluate request</button>
+          </div>
+        </section>
+
+        <section class="panel">
+          <h2>2. See what the agent is likely to do</h2>
+          <div class="stats">
+            <div class="stat"><div class="stat-label">Direction</div><div class="stat-value" id="direction">Low</div></div>
+            <div class="stat"><div class="stat-label">Constraint strength</div><div class="stat-value" id="constraint">Low</div></div>
+            <div class="stat"><div class="stat-label">Drift risk</div><div class="stat-value" id="risk">High</div></div>
+          </div>
+          <h3>Prompt</h3>
+          <div class="code" id="promptOut"></div>
+          <h3 style="margin-top:14px;">Spec</h3>
+          <div class="code" id="specOut"></div>
+          <h3 style="margin-top:14px;">Likely agent behavior</h3>
+          <div class="result-card" id="behaviorOut"></div>
+          <h3 style="margin-top:14px;">Event log</h3>
+          <div class="log" id="log"></div>
+        </section>
+      </div>
+    </div>
+
+    <script>
+      const promptItems = [
+        { id: 'build-scraper', text: 'Build a scraper for the portal.' },
+        { id: 'ship-review-ui', text: 'Make the tenders review screen usable for humans.' },
+        { id: 'speed-up-run', text: 'Improve the speed of the scrape pipeline.' },
+      ];
+      const specItems = [
+        { id: 'preserve-links', text: 'Preserve original publication/source links.' },
+        { id: 'no-schema', text: 'Do not change the DB schema.' },
+        { id: 'validate', text: 'Validate records before persisting.' },
+        { id: 'separate-filter', text: 'Keep extraction separate from filtering.' },
+        { id: 'surface-errors', text: 'Expose counts and scrape errors.' },
+      ];
+
+      const state = {
+        prompt: new Set(['build-scraper']),
+        spec: new Set(['preserve-links', 'validate', 'separate-filter']),
+      };
+
+      const promptChoicesEl = document.getElementById('promptChoices');
+      const specChoicesEl = document.getElementById('specChoices');
+      const promptOutEl = document.getElementById('promptOut');
+      const specOutEl = document.getElementById('specOut');
+      const directionEl = document.getElementById('direction');
+      const constraintEl = document.getElementById('constraint');
+      const riskEl = document.getElementById('risk');
+      const behaviorOutEl = document.getElementById('behaviorOut');
+      const logEl = document.getElementById('log');
+
+      function log(message) {
+        const stamp = new Date().toLocaleTimeString('en-GB');
+        logEl.textContent = `[${stamp}] ${message}\n` + logEl.textContent;
+      }
+
+      function renderChoices() {
+        promptChoicesEl.innerHTML = '';
+        promptItems.forEach((item) => {
+          const label = document.createElement('label');
+          label.className = 'choice';
+          label.innerHTML = `<input type="checkbox" ${state.prompt.has(item.id) ? 'checked' : ''} data-kind="prompt" data-id="${item.id}" /> <span>${item.text}</span>`;
+          promptChoicesEl.appendChild(label);
+        });
+
+        specChoicesEl.innerHTML = '';
+        specItems.forEach((item) => {
+          const label = document.createElement('label');
+          label.className = 'choice';
+          label.innerHTML = `<input type="checkbox" ${state.spec.has(item.id) ? 'checked' : ''} data-kind="spec" data-id="${item.id}" /> <span>${item.text}</span>`;
+          specChoicesEl.appendChild(label);
+        });
+
+        document.querySelectorAll('input[type="checkbox"]').forEach((input) => {
+          input.addEventListener('change', (event) => {
+            const kind = event.target.dataset.kind;
+            const id = event.target.dataset.id;
+            const target = state[kind];
+            if (event.target.checked) target.add(id); else target.delete(id);
+            evaluate();
+            log(`Changed ${kind} item: ${id} -> ${event.target.checked}`);
+          });
+        });
+      }
+
+      function describeLevel(count, thresholds) {
+        if (count >= thresholds.high) return ['High', 'status-good'];
+        if (count >= thresholds.mid) return ['Medium', 'status-warn'];
+        return ['Low', 'status-bad'];
+      }
+
+      function evaluate() {
+        const promptText = promptItems.filter((item) => state.prompt.has(item.id)).map((item) => `- ${item.text}`).join('\n') || '(no real goal selected)';
+        const specText = specItems.filter((item) => state.spec.has(item.id)).map((item) => `- ${item.text}`).join('\n') || '(no constraints selected)';
+        promptOutEl.textContent = promptText;
+        specOutEl.textContent = specText;
+
+        const [direction, directionClass] = describeLevel(state.prompt.size, { mid: 1, high: 2 });
+        const [constraint, constraintClass] = describeLevel(state.spec.size, { mid: 2, high: 4 });
+        directionEl.textContent = direction;
+        directionEl.className = `stat-value ${directionClass}`;
+        constraintEl.textContent = constraint;
+        constraintEl.className = `stat-value ${constraintClass}`;
+
+        let risk = 'High';
+        let riskClass = 'status-bad';
+        let behavior = 'The agent has motion, but too much room to invent architecture and break hidden expectations.';
+        if (state.prompt.size === 0) {
+          behavior = 'There is barely even a goal here. The agent will guess wildly or stall.';
+        } else if (state.spec.size >= 4 && state.prompt.size >= 1) {
+          risk = 'Low';
+          riskClass = 'status-good';
+          behavior = 'The agent has both direction and guardrails. It still needs review, but drift is much less likely.';
+        } else if (state.spec.size >= 2) {
+          risk = 'Medium';
+          riskClass = 'status-warn';
+          behavior = 'This is workable, but some important architectural decisions are still under-specified.';
+        }
+
+        riskEl.textContent = risk;
+        riskEl.className = `stat-value ${riskClass}`;
+        behaviorOutEl.innerHTML = `<strong class="${riskClass}">${risk} drift risk.</strong><p style="margin-top:8px; color:var(--muted);">${behavior}</p>`;
+      }
+
+      function setPreset(kind) {
+        if (kind === 'weak') {
+          state.prompt = new Set(['build-scraper']);
+          state.spec = new Set();
+        } else {
+          state.prompt = new Set(['build-scraper']);
+          state.spec = new Set(['preserve-links', 'no-schema', 'validate', 'separate-filter', 'surface-errors']);
+        }
+        renderChoices();
+        evaluate();
+        log(`Loaded ${kind} preset.`);
+      }
+
+      document.getElementById('presetWeak').addEventListener('click', () => setPreset('weak'));
+      document.getElementById('presetStrong').addEventListener('click', () => setPreset('strong'));
+      document.getElementById('evaluateBtn').addEventListener('click', () => { evaluate(); log('Evaluated prompt/spec split.'); });
+
+      renderChoices();
+      evaluate();
+      log('TinyLab ready. Build a request that gives the agent motion without giving it freedom to drift.');
+    </script>
+  </body>
+</html>

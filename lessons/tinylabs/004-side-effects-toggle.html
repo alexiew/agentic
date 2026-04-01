@@ -1,0 +1,51 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>TinyLab 004 — Side Effects</title>
+  <style>
+    :root { color-scheme: light dark; --bg:#0b1020; --panel:#121933; --text:#eef3ff; --border:#2a3566; }
+    body { margin:0; font-family:ui-sans-serif,system-ui,sans-serif; background:var(--bg); color:var(--text); }
+    .wrap { max-width:1000px; margin:0 auto; padding:24px; }
+    .card { background:var(--panel); border:1px solid var(--border); border-radius:14px; padding:16px; margin-top:16px; }
+    button { border:1px solid var(--border); background:#16204a; color:var(--text); border-radius:999px; padding:10px 14px; cursor:pointer; margin-right:8px; }
+    pre { background:#0e1430; border:1px solid var(--border); border-radius:10px; padding:12px; white-space:pre-wrap; }
+  </style>
+</head>
+<body>
+<div class="wrap">
+  <h1>TinyLab 004 — Side Effects</h1>
+  <div class="card">
+    <button id="pureBtn">Pure version</button>
+    <button id="effectBtn">Side-effect version</button>
+    <button id="resetBtn">Reset</button>
+    <pre id="out"></pre>
+  </div>
+</div>
+<script>
+const out = document.getElementById('out');
+let queue = [];
+function pureFilter(items) { return items.filter(x => x.keep); }
+function filterAndQueue(items) {
+  const kept = items.filter(x => x.keep);
+  queue.push(...kept);
+  return kept;
+}
+const sample = [
+  { title: 'Textile jackets', keep: true },
+  { title: 'Road resurfacing', keep: false }
+];
+function render(text) { out.textContent = text; }
+document.getElementById('pureBtn').onclick = () => {
+  render(['Pure output:', JSON.stringify(pureFilter(sample), null, 2), '', `Queue length: ${queue.length}`].join('\n'));
+};
+document.getElementById('effectBtn').onclick = () => {
+  const kept = filterAndQueue(sample);
+  render(['Returned output:', JSON.stringify(kept, null, 2), '', `Queue length changed to: ${queue.length}`].join('\n'));
+};
+document.getElementById('resetBtn').onclick = () => { queue = []; render('Queue reset. Try both versions again.'); };
+document.getElementById('pureBtn').click();
+</script>
+</body>
+</html>

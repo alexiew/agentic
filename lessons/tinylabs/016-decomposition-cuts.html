@@ -1,0 +1,216 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>TinyLab 016 — Decomposition Cuts</title>
+    <style>
+      :root {
+        color-scheme: dark;
+        --bg: #071018;
+        --panel: #0f1a24;
+        --panel-2: #152330;
+        --text: #eef6ff;
+        --muted: #a6b8ca;
+        --border: #2a3d50;
+        --accent: #38bdf8;
+        --good: #22c55e;
+        --warn: #f59e0b;
+        --bad: #f87171;
+      }
+      * { box-sizing: border-box; }
+      body { margin:0; font-family:Inter,ui-sans-serif,system-ui,sans-serif; background:linear-gradient(180deg,#02060b 0%,#071018 100%); color:var(--text); min-height:100vh; }
+      .wrap { max-width: 1220px; margin:0 auto; padding:28px 20px 56px; }
+      .hero,.panel { background:rgba(15,26,36,.94); border:1px solid var(--border); border-radius:18px; padding:22px; }
+      .hero { margin-bottom:18px; }
+      p, li { color: var(--muted); line-height:1.55; }
+      h1,h2,h3,p { margin-top:0; }
+      .pill { display:inline-block; padding:4px 9px; border-radius:999px; background:rgba(56,189,248,.12); border:1px solid rgba(56,189,248,.28); color:#bae6fd; font-size:.78rem; margin-right:8px; }
+      .grid { display:grid; grid-template-columns: 1fr 1fr; gap:18px; }
+      .row { display:grid; grid-template-columns: 1.1fr .9fr; gap:12px; align-items:center; background:var(--panel-2); border:1px solid var(--border); border-radius:14px; padding:12px; margin-bottom:10px; }
+      select, button { appearance:none; border:1px solid var(--border); background:var(--panel-2); color:var(--text); border-radius:12px; padding:10px 14px; font:inherit; }
+      button { font-weight:600; cursor:pointer; }
+      button:hover { border-color:#65bde5; background:#21374a; }
+      button.primary { background:#0f4c63; border-color:#0891b2; color:#e0f2fe; }
+      button.good { background:#123826; border-color:#166534; color:#dcfce7; }
+      .actions { display:flex; flex-wrap:wrap; gap:10px; margin-bottom:14px; }
+      .stats { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:12px; margin-bottom:16px; }
+      .stat { background:var(--panel-2); border:1px solid var(--border); border-radius:14px; padding:14px; }
+      .stat-label { font-size:.76rem; text-transform:uppercase; letter-spacing:.06em; color:var(--muted); margin-bottom:6px; }
+      .stat-value { font-size:1.7rem; font-weight:700; color:white; }
+      .status-good { color: var(--good); }
+      .status-warn { color: var(--warn); }
+      .status-bad { color: var(--bad); }
+      .result, .log { background:#0b1420; border:1px solid #223243; border-radius:14px; padding:14px; }
+      .log { min-height:96px; white-space:pre-wrap; font-family:ui-monospace,SFMono-Regular,Menlo,monospace; font-size:.9rem; color:#d9e8ff; }
+      @media (max-width: 960px) { .grid,.stats,.row { grid-template-columns:1fr; } }
+    </style>
+  </head>
+  <body>
+    <div class="wrap">
+      <section class="hero">
+        <div class="pill">TinyLab 016</div>
+        <h1>Decomposition Cuts — choose where the work splits</h1>
+        <p>
+          Take one messy build request and decide where each responsibility belongs. Good decomposition makes progress
+          inspectable. Bad decomposition hides uncertainty inside vague chunks.
+        </p>
+      </section>
+      <div class="grid">
+        <section class="panel">
+          <h2>1. Assign each responsibility to a stage</h2>
+          <div class="actions">
+            <button id="presetMuddy">Load muddy cut</button>
+            <button id="presetStrong" class="good">Load cleaner cut</button>
+            <button id="evaluateBtn" class="primary">Evaluate decomposition</button>
+          </div>
+          <div id="rows"></div>
+        </section>
+        <section class="panel">
+          <h2>2. See the quality of the cut</h2>
+          <div class="stats">
+            <div class="stat"><div class="stat-label">Inspectability</div><div class="stat-value" id="inspectability">Low</div></div>
+            <div class="stat"><div class="stat-label">Uncertainty hiding</div><div class="stat-value" id="ambiguity">High</div></div>
+            <div class="stat"><div class="stat-label">Agent safety</div><div class="stat-value" id="safety">Low</div></div>
+          </div>
+          <h3>Stage summary</h3>
+          <div class="result" id="summary"></div>
+          <h3 style="margin-top:14px;">What this cut does to the work</h3>
+          <div class="result" id="analysis"></div>
+          <h3 style="margin-top:14px;">Event log</h3>
+          <div class="log" id="log"></div>
+        </section>
+      </div>
+    </div>
+
+    <script>
+      const responsibilities = [
+        { id: 'entry', label: 'Find public entry point', ideal: 'discover' },
+        { id: 'fetch', label: 'Fetch listing HTML', ideal: 'extract' },
+        { id: 'extract', label: 'Extract raw rows', ideal: 'extract' },
+        { id: 'normalize', label: 'Normalize fields', ideal: 'shape' },
+        { id: 'classify', label: 'Classify relevance', ideal: 'decide' },
+        { id: 'persist', label: 'Persist valid records', ideal: 'commit' },
+      ];
+      const stageLabels = {
+        giant: 'One giant step',
+        discover: 'Discover entry point',
+        extract: 'Extract data',
+        shape: 'Normalize / shape data',
+        decide: 'Classify / decide',
+        commit: 'Persist / commit',
+      };
+      const presets = {
+        muddy: { entry:'giant', fetch:'giant', extract:'giant', normalize:'giant', classify:'giant', persist:'giant' },
+        strong: { entry:'discover', fetch:'extract', extract:'extract', normalize:'shape', classify:'decide', persist:'commit' },
+      };
+      const state = { assignments: { ...presets.strong } };
+
+      const rowsEl = document.getElementById('rows');
+      const inspectabilityEl = document.getElementById('inspectability');
+      const ambiguityEl = document.getElementById('ambiguity');
+      const safetyEl = document.getElementById('safety');
+      const summaryEl = document.getElementById('summary');
+      const analysisEl = document.getElementById('analysis');
+      const logEl = document.getElementById('log');
+
+      function log(message) {
+        const stamp = new Date().toLocaleTimeString('en-GB');
+        logEl.textContent = `[${stamp}] ${message}\n` + logEl.textContent;
+      }
+
+      function renderRows() {
+        rowsEl.innerHTML = '';
+        responsibilities.forEach((item) => {
+          const row = document.createElement('div');
+          row.className = 'row';
+          const info = document.createElement('div');
+          info.innerHTML = `<strong>${item.label}</strong><div style="color:var(--muted); margin-top:4px;">Natural home: ${stageLabels[item.ideal]}</div>`;
+          const select = document.createElement('select');
+          Object.entries(stageLabels).forEach(([value, label]) => {
+            const option = document.createElement('option');
+            option.value = value;
+            option.textContent = label;
+            if (state.assignments[item.id] === value) option.selected = true;
+            select.appendChild(option);
+          });
+          select.addEventListener('change', (event) => {
+            state.assignments[item.id] = event.target.value;
+            evaluate();
+            log(`Moved "${item.label}" to ${stageLabels[event.target.value]}.`);
+          });
+          row.appendChild(info);
+          row.appendChild(select);
+          rowsEl.appendChild(row);
+        });
+      }
+
+      function evaluate() {
+        const stageMap = {};
+        Object.values(stageLabels).forEach((label) => stageMap[label] = []);
+        responsibilities.forEach((item) => {
+          const stage = state.assignments[item.id];
+          const label = stageLabels[stage];
+          if (!stageMap[label]) stageMap[label] = [];
+          stageMap[label].push(item.label);
+        });
+
+        const giantCount = responsibilities.filter((item) => state.assignments[item.id] === 'giant').length;
+        const idealCount = responsibilities.filter((item) => state.assignments[item.id] === item.ideal).length;
+        const usedStages = new Set(Object.values(state.assignments)).size;
+
+        let inspectability = 'Low';
+        let inspectabilityClass = 'status-bad';
+        let ambiguity = 'High';
+        let ambiguityClass = 'status-bad';
+        let safety = 'Low';
+        let safetyClass = 'status-bad';
+
+        if (idealCount >= 5 && giantCount === 0 && usedStages >= 4) {
+          inspectability = 'High'; inspectabilityClass = 'status-good';
+          ambiguity = 'Low'; ambiguityClass = 'status-good';
+          safety = 'High'; safetyClass = 'status-good';
+        } else if (idealCount >= 3 && giantCount <= 2) {
+          inspectability = 'Medium'; inspectabilityClass = 'status-warn';
+          ambiguity = 'Medium'; ambiguityClass = 'status-warn';
+          safety = 'Medium'; safetyClass = 'status-warn';
+        }
+
+        inspectabilityEl.textContent = inspectability;
+        inspectabilityEl.className = `stat-value ${inspectabilityClass}`;
+        ambiguityEl.textContent = ambiguity;
+        ambiguityEl.className = `stat-value ${ambiguityClass}`;
+        safetyEl.textContent = safety;
+        safetyEl.className = `stat-value ${safetyClass}`;
+
+        summaryEl.innerHTML = Object.entries(stageMap)
+          .filter(([, items]) => items.length)
+          .map(([label, items]) => `<strong>${label}</strong><br>${items.join(', ')}`)
+          .join('<br><br>');
+
+        let analysis = '<strong class="status-bad">This cut hides too much.</strong><p style="margin-top:8px; color:var(--muted);">Big vague stages force the agent to figure out architecture internally. That makes progress harder to inspect and errors harder to localize.</p>';
+        if (idealCount >= 5 && giantCount === 0 && usedStages >= 4) {
+          analysis = '<strong class="status-good">This cut is buildable.</strong><p style="margin-top:8px; color:var(--muted);">Each stage has a reason to exist. You can inspect output after each one and stop before uncertainty compounds.</p>';
+        } else if (idealCount >= 3) {
+          analysis = '<strong class="status-warn">This is workable but still muddy.</strong><p style="margin-top:8px; color:var(--muted);">Some boundaries are useful, but at least one stage is still carrying too many kinds of work.</p>';
+        }
+        analysisEl.innerHTML = analysis;
+      }
+
+      function setPreset(kind) {
+        state.assignments = { ...presets[kind] };
+        renderRows();
+        evaluate();
+        log(`Loaded ${kind} decomposition preset.`);
+      }
+
+      document.getElementById('presetMuddy').addEventListener('click', () => setPreset('muddy'));
+      document.getElementById('presetStrong').addEventListener('click', () => setPreset('strong'));
+      document.getElementById('evaluateBtn').addEventListener('click', () => { evaluate(); log('Evaluated current decomposition.'); });
+
+      renderRows();
+      evaluate();
+      log('TinyLab ready. Cut the work so each stage can be inspected before the next one begins.');
+    </script>
+  </body>
+</html>

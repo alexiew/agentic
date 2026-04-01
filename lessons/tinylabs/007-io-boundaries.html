@@ -1,0 +1,66 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>TinyLab 007 — Inputs and Outputs</title>
+  <style>
+    :root { color-scheme: light dark; --bg:#0b1020; --panel:#121933; --muted:#9fb0d1; --text:#eef3ff; --accent:#7cc4ff; --border:#2a3566; }
+    body { margin:0; font-family:ui-sans-serif,system-ui,sans-serif; background:var(--bg); color:var(--text); }
+    .wrap { max-width:1050px; margin:0 auto; padding:24px; }
+    .card { background:var(--panel); border:1px solid var(--border); border-radius:14px; padding:16px; margin-top:16px; }
+    button { border:1px solid var(--border); background:#16204a; color:var(--text); border-radius:999px; padding:10px 14px; cursor:pointer; margin:6px 8px 0 0; }
+    pre { background:#0e1430; border:1px solid var(--border); border-radius:10px; padding:12px; white-space:pre-wrap; }
+    p { color:var(--muted); }
+  </style>
+</head>
+<body>
+<div class="wrap">
+  <h1>TinyLab 007 — Inputs and Outputs</h1>
+  <p>Compare a clean transformation with a messy mixed boundary.</p>
+  <div class="card">
+    <button id="cleanBtn">Run clean function</button>
+    <button id="messyBtn">Run messy function</button>
+    <pre id="out"></pre>
+  </div>
+</div>
+<script>
+const out = document.getElementById('out');
+let fakeDb = [];
+function cleanFilter(tenders) {
+  return tenders.filter(t => t.relevant);
+}
+function messyHandle(tenders) {
+  const filtered = tenders.filter(t => t.relevant);
+  fakeDb.push(...filtered);
+  return { filtered, dbCount: fakeDb.length };
+}
+const sample = [
+  { title: 'Textile Vollversorgung', relevant: true },
+  { title: 'Concrete repair', relevant: false }
+];
+document.getElementById('cleanBtn').onclick = () => {
+  out.textContent = [
+    'Input: list of tenders',
+    'Output: smaller list of tenders',
+    '',
+    JSON.stringify(cleanFilter(sample), null, 2),
+    '',
+    'No hidden side effect.'
+  ].join('\n');
+};
+document.getElementById('messyBtn').onclick = () => {
+  out.textContent = [
+    'Input: list of tenders',
+    'Output: object with filtered tenders and dbCount',
+    'Hidden extra: writes into fakeDb',
+    '',
+    JSON.stringify(messyHandle(sample), null, 2),
+    '',
+    'Ask: is this boundary clear enough to hand to a coding agent?'
+  ].join('\n');
+};
+document.getElementById('cleanBtn').click();
+</script>
+</body>
+</html>

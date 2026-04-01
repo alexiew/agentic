@@ -1,92 +1,102 @@
 # 002 — Abstraction
 
-## Core idea
+## Previous lesson quiz
+1. In software, state is best described as:
+   - A. The color of a UI element
+   - B. What the system is holding right now ✅
+   - C. A set of comments in the code
+   - D. A deployment log
 
-Abstraction means giving a complex rule, process, or system a simpler shape so you can think about it at the right level.
+2. Why does state matter?
+   - A. Because systems with state are automatically better
+   - B. Because state makes code shorter
+   - C. Because behavior depends on what the system is currently holding ✅
+   - D. Because state replaces architecture
+
+3. Which of these is a state question?
+   - A. What font should we use?
+   - B. What is the system remembering right now? ✅
+   - C. Which keyboard shortcut is fastest?
+   - D. What color should the button be?
+
+## Title
+Abstraction
+
+## Core idea
+Abstraction is how we compress detail into something we can think with.
+
+A good abstraction does not remove reality. It hides unnecessary detail so the important structure becomes easier to see.
+
+Without abstraction, every system becomes a wall of particulars.
+With abstraction, you can hold the right shape of the problem in your head.
 
 ## Why it matters
+You cannot build useful software by staring at raw complexity forever.
 
-Without abstraction, even simple programs become mentally noisy.
-With it, you can focus on the idea first and the machinery second.
+At some point, you need handles:
+- “this is the state layer”
+- “this is the validation step”
+- “this is the persistence boundary”
+- “this is the agent contract”
 
-## Mental model
+That is abstraction.
 
-Yesterday's lesson was about **state**: what the system is currently holding.
-Today's lesson is about **how we stop drowning in all the details around that state**.
+Coding agents especially need good abstractions around them. If your problem is still a messy pile of detail, the agent will produce a messy pile of code.
 
-A useful abstraction is like a handle.
-You grab the handle instead of carrying every internal detail in your head at once.
+## In practice
+Examples of abstraction:
+- calling something a “queue” instead of reciting every row in it
+- thinking of a feature as “input → transform → save” instead of 40 small operations
+- naming a module `validation` instead of repeating every rule everywhere
 
-A function is one of the most common abstractions in programming.
-It lets you say:
-- "check whether this user is allowed"
-- "calculate the shipping cost"
-- "reset the counter"
+Questions that reveal abstraction quality:
+- What detail matters here?
+- What detail is noise at this layer?
+- Is this concept helping me think more clearly, or hiding too much?
 
-instead of repeating the whole rule every time.
-
-So a good way to think about abstraction is:
-
-**state tells you what is true right now**  
-**abstraction helps you work with that truth without touching every detail directly**
-
-## Tiny example
-
-```js
-function getsFreeShipping(cart) {
-  return cart.total > 50;
-}
-
-if (getsFreeShipping(cart)) {
-  shipping = 0;
-}
-```
-
-This is more abstract than writing:
-
-```js
-if (cart.total > 50) {
-  shipping = 0;
-}
-```
-
-Why?
-Because the second version hardcodes the rule in place.
-The first version gives the rule a name.
-Now the code reads more like the meaning than the mechanics.
-
-## Common mistake
-
-Using abstraction to hide confusion instead of clarify it.
-
-Bad abstractions often sound like:
-- `handleThing()`
-- `processData()`
-- `doLogic()`
-
-These are not really helping you think.
-They are just putting fog around the real idea.
-
-A good abstraction should make the code easier to read and easier to change.
-If it makes both worse, it is probably fake abstraction.
-
-## TinyLab / demo
-
-Use the interactive TinyLab in:
-
+## TinyLab
+Use:
 `lessons/tinylabs/002-abstraction-shipping.html`
 
-What to look for:
-- the system has the **same state** in both versions
-- the difference is not what the rule does
-- the difference is **how clearly the rule is expressed**
+What to do:
+- move between different abstraction levels
+- compare a raw description with a cleaner model
+- see which version helps you reason better
 
-Prompts:
-- Which version tells you the meaning faster?
-- Which version is easier to update if the rule changes?
-- When does a function become a helpful abstraction instead of unnecessary ceremony?
+What to notice:
+- abstraction is not vagueness
+- a better abstraction makes systems easier to understand and direct
+- the wrong abstraction hides what actually matters
 
-## Where we'll use it soon
+## Prompt your agent
+```text
+Before writing code, help me abstract this problem at the right level.
+Describe it in terms of:
+1. the main system parts,
+2. the key transformations,
+3. the boundaries between parts,
+4. and the level of detail we can safely ignore for now.
+Do not jump into implementation yet.
+```
 
-Very soon in functions, UI separation, business rules, and data flow.
-As projects grow, abstraction is what stops state and logic from becoming a pile of tangled conditionals.
+## Add to your instructions
+```text
+When planning a solution, first describe the system at the right abstraction level before proposing code.
+```
+
+## Quick check
+1. What is abstraction for?
+   - A. Making things sound more advanced
+   - B. Compressing detail into something you can reason with ✅
+   - C. Hiding all complexity permanently
+   - D. Avoiding system design
+
+2. A bad abstraction usually:
+   - A. helps you see structure clearly
+   - B. preserves the right level of detail
+   - C. hides what actually matters ✅
+   - D. improves debugging automatically
+
+## Next connection
+Tomorrow is **Functions and Transformations**.
+Abstraction helps you see the shape of the system. Functions help you express what the system does.
