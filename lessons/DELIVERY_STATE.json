@@ -1,7 +1,0 @@
-{
-  "program": "30-day-agenting-programming",
-  "current_lesson": 5,
-  "next_lesson": 6,
-  "last_sent_at": null,
-  "notes": "Daily delivery rule: send lesson next_lesson, then increment both counters. Lesson 005 (Pipelines) is the current baseline."
-}
