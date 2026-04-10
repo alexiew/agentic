@@ -69,17 +69,16 @@ If there is ever a conflict between stray files and the sequence doc, the sequen
 
 ## Progress model
 
-Phase 1 uses a lightweight hosted learner model via `app-server.mjs`.
-
-Current default path:
-- `lessons/.data/users.json`
+Current delivery uses a local-only learner model (no backend required).
 
 That means:
 - a user enters name + email on first visit
-- the server creates or resumes a learner record and returns a token
-- progress is stored server-side under that learner record
-- browser local storage keeps the token and a local cache for convenience
-- the same name + email can resume progress later even if the browser token is gone
+- the browser creates (or reuses) a local token for that identity
+- progress is stored in localStorage under that token
+- entering the same name + email on the same browser restores progress
+- users can also choose **Continue without saving**
+
+`app-server.mjs` can still serve static files locally for development, but learner auth/progress APIs are no longer required for the app flow.
 
 ## Curriculum goal
 
