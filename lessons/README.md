@@ -48,9 +48,9 @@ Production files:
 - `AGENTIC_ENGINEERING_AUDIT.md` — curriculum quality / keep-revise-drop guidance
 - `AGENTIC_ENGINEERING_TEMPLATE.md` — the lesson template
 - `tinylabs/` — interactive demos / reality checks
-- `app/` — reusable lesson experience layer (quiz gate, lesson body, TinyLab embed, progression UI)
+- `app/` — reusable lesson experience layer (quiz gate, lesson body, TinyLab embed, progression UI, local learner profile)
 - `build-lessons-data.mjs` — generates `app/lessons-data.js` from the canonical lesson markdown
-- `app-server.mjs` — optional lightweight local server for self-hosting the app
+- `app-server.mjs` — optional lightweight local static server for self-hosting the app
 - `prototype/` — older lesson UI experiments / one-off prototypes
 
 Distribution state:
@@ -78,7 +78,7 @@ That means:
 - entering the same name + email on the same browser restores progress
 - users can also choose **Continue without saving**
 
-`app-server.mjs` can still serve static files locally for development, but learner auth/progress APIs are no longer required for the app flow.
+`app-server.mjs` can still serve static files locally for development, but `/api/auth/session`, `/api/auth/me`, and `/api/progress` are disabled because the app now runs on browser localStorage only.
 
 ## Curriculum goal
 

@@ -41,8 +41,8 @@ const heroCard = document.getElementById('heroCard');
 const signOutBtn = document.getElementById('signOutBtn');
 const profileSummary = document.getElementById('profileSummary');
 const authIntro = document.getElementById('authIntro');
-const loginOverlay = document.getElementById('loginOverlay');
 const guestContinueBtn = document.getElementById('guestContinueBtn');
+const profileNote = document.getElementById('profileNote');
 
 function clampLesson(number) {
   if (!LESSONS.length) return 1;
@@ -224,17 +224,15 @@ function guideForLesson(lesson) {
   return prompts[lesson.number] || 'Use the quiz gate, then treat the TinyLab like a mechanism: change one thing and watch the consequence.';
 }
 
-function renderOverlay() {
-  const open = session.mode === 'none';
-  loginOverlay.classList.toggle('hidden', !open);
-  loginOverlay.setAttribute('aria-hidden', String(!open));
-  document.body.classList.toggle('overlay-open', open);
-}
-
 function renderProfileState() {
   const hasSession = session.mode !== 'none';
+  const showEntryForm = session.mode === 'none';
+
   signOutBtn.classList.toggle('hidden', !hasSession);
   authIntro.classList.toggle('hidden', hasSession);
+  authForm.classList.toggle('hidden', !showEntryForm);
+  authFeedback.classList.toggle('hidden', !showEntryForm || !authFeedback.textContent);
+  profileNote.classList.toggle('hidden', !showEntryForm);
   profileSummary.classList.toggle('hidden', !hasSession);
 
   if (session.mode === 'saved' && session.user) {
@@ -244,7 +242,7 @@ function renderProfileState() {
   }
 
   if (session.mode === 'guest') {
-    signOutBtn.textContent = 'Save or switch';
+    signOutBtn.textContent = 'Save locally / switch';
     profileSummary.innerHTML = '<strong>Guest mode</strong><br>Browse freely. Progress will not be saved.';
     return;
   }
@@ -290,7 +288,7 @@ function renderProgress(currentLesson) {
     return;
   }
 
-  progressMeta.textContent = 'Choose a local learner profile to save progress in this browser, or continue as guest.';
+  progressMeta.textContent = 'Browse freely now, or enter name + email to save progress locally in this browser.';
 }
 
 function renderHero(lesson) {
@@ -546,7 +544,6 @@ function renderApp(number = getCurrentLessonNumber()) {
   syncCompletedLessons();
   saveProgress();
   setCurrentLessonNumber(lesson.number);
-  renderOverlay();
   renderProfileState();
   renderNav(lesson.number);
   renderProgress(lesson);
@@ -588,24 +585,26 @@ function startSavedSession(name, email) {
 }
 
 function startGuestSession() {
+  const currentLesson = getCurrentLessonNumber();
   session = {
     mode: 'guest',
     token: '',
     user: { name: 'Guest', email: '' },
   };
   state = createEmptyProgress();
-  state.currentLesson = getRequestedLessonNumber() || 1;
+  state.currentLesson = getRequestedLessonNumber() || currentLesson;
   persistSession();
 }
 
-function openLoginOverlay() {
+function openProfileEntry() {
+  const currentLesson = getCurrentLessonNumber();
   if (session.mode === 'saved' && session.user) {
     authName.value = session.user.name;
     authEmail.value = session.user.email;
   }
   session = { mode: 'none', token: '', user: null };
   state = createEmptyProgress();
-  state.currentLesson = getRequestedLessonNumber() || 1;
+  state.currentLesson = currentLesson;
   authFeedback.textContent = '';
   persistSession();
   renderApp(state.currentLesson);
@@ -631,7 +630,7 @@ function initializeApp() {
     startGuestSession();
     renderApp(getCurrentLessonNumber());
   });
-  signOutBtn.addEventListener('click', openLoginOverlay);
+  signOutBtn.addEventListener('click', openProfileEntry);
 
   restoreSession();
   renderApp(getCurrentLessonNumber());
