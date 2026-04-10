@@ -1,6 +1,6 @@
 # Agentic Engineering for Builders
 
-A local-first training app for learning practical software engineering with coding agents.
+A hosted-ready training app for learning practical software engineering with coding agents.
 
 It combines:
 - a 21-lesson curriculum
@@ -10,7 +10,7 @@ It combines:
 - copyable durable instructions
 - local progress persistence
 
-This repository is meant to be **cloned and run locally**.
+This repository is meant to be **cloned, run locally, and later deployed as a webpage**.
 
 ## What this project is
 
@@ -32,7 +32,7 @@ Already implemented:
 - end-of-lesson quick check
 - progression rules
 - interactive TinyLabs
-- local file-backed progress persistence
+- phase-1 hosted progress with learner name/email + token-backed resume
 
 ## Requirements
 
@@ -92,25 +92,32 @@ http://127.0.0.1:3044/lessons/app/index.html?lesson=1
 
 ## Progress storage
 
-This local-first version stores progress in:
+Phase 1 stores users and progress in:
 
 ```text
-lessons/.data/progress.json
+lessons/.data/users.json
 ```
 
-Browser localStorage is also used as a cache/fallback, but the intended local source of truth is the progress file above.
+Flow:
+- first visit: user enters name + email
+- server creates or resumes the learner record
+- browser stores the returned token locally
+- future visits resume from that token automatically
+- if the user returns without the token, entering the same name + email resumes the same learner record
+
+Browser localStorage is still used as a local cache, but the server-side learner record is the intended source of truth for the hosted version.
 
 That means progress:
 - survives closing and reopening the browser
-- survives browser-local storage resets more reliably than browser-only storage
-- belongs to the local app instance
+- survives device/browser resets if the learner re-enters the same name + email
+- is ready for a real webpage deployment model
 
 ## Project structure
 
 - `lessons/` — canonical lesson markdown files
 - `lessons/tinylabs/` — interactive lesson labs
 - `lessons/app/` — reusable lesson experience layer
-- `lessons/app-server.mjs` — lightweight local server for the app + progress persistence
+- `lessons/app-server.mjs` — lightweight server for the app + hosted phase-1 learner/progress persistence
 - `lessons/build-lessons-data.mjs` — generates lesson app data from markdown
 
 ## Notes

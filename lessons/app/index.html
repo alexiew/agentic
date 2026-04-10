@@ -21,19 +21,43 @@
             <span id="progressPercent">5%</span>
           </div>
           <div class="progress-bar"><div id="progressFill" class="progress-fill"></div></div>
-          <p id="progressMeta" class="small muted">Start with the quiz gate, then unlock the lesson body.</p>
+          <p id="progressMeta" class="small muted">Create your learner profile to save progress online.</p>
         </div>
 
         <section class="card profile-card">
-          <h3>Progress</h3>
-          <p class="small muted">Your progress is saved locally in this browser and will still be here when you close and reopen it.</p>
+          <div class="progress-row">
+            <h3>Learner profile</h3>
+            <button id="signOutBtn" class="small-button hidden">Sign out</button>
+          </div>
+          <p id="authIntro" class="small muted">First visit: enter your name and email. We’ll create your learner token and resume progress next time.</p>
+          <div id="profileSummary" class="small muted hidden"></div>
         </section>
 
         <nav id="lessonNav" class="lesson-nav card"></nav>
       </aside>
 
       <main class="main">
-        <header class="hero card">
+        <section id="authGate" class="card auth-gate">
+          <div class="chip">Phase 1 hosted progress</div>
+          <h2>Start or resume your progress</h2>
+          <p class="muted">Enter your name and email. If we already know that combination, you’ll continue where you left off. Otherwise we’ll create your learner record and token.</p>
+          <form id="authForm" class="auth-form">
+            <label>
+              <span>Name</span>
+              <input id="authName" name="name" type="text" autocomplete="name" placeholder="Alex Alexiew" required />
+            </label>
+            <label>
+              <span>Email</span>
+              <input id="authEmail" name="email" type="email" autocomplete="email" placeholder="alex@example.com" required />
+            </label>
+            <div class="button-row">
+              <button id="authSubmit" class="primary" type="submit">Continue</button>
+            </div>
+            <div id="authFeedback" class="small muted"></div>
+          </form>
+        </section>
+
+        <header class="hero card hidden" id="heroCard">
           <div class="hero-top">
             <span id="lessonChip" class="chip">Lesson 1</span>
             <span id="statusChip" class="chip chip-muted">Ready</span>
@@ -49,8 +73,8 @@
         </header>
 
         <section id="lockBanner" class="card banner hidden"></section>
-        <section id="quizCard" class="card"></section>
-        <section id="lessonBody" class="lesson-body"></section>
+        <section id="quizCard" class="card hidden"></section>
+        <section id="lessonBody" class="lesson-body hidden"></section>
       </main>
     </div>
 

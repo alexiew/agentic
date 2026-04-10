@@ -1,7 +1,14 @@
 const LESSONS = window.LESSONS_DATA || [];
 const STORAGE_KEY = 'agentic-engineering-app-state-v1';
+const TOKEN_KEY = 'agentic-engineering-user-token-v1';
 
-const state = loadState();
+const state = loadLocalState();
+let authState = {
+  token: localStorage.getItem(TOKEN_KEY) || '',
+  user: null,
+  ready: false,
+};
+
 const lessonNav = document.getElementById('lessonNav');
 const lessonBody = document.getElementById('lessonBody');
 const quizCard = document.getElementById('quizCard');
@@ -14,8 +21,17 @@ const progressMeta = document.getElementById('progressMeta');
 const progressPercent = document.getElementById('progressPercent');
 const progressFill = document.getElementById('progressFill');
 const lockBanner = document.getElementById('lockBanner');
+const authGate = document.getElementById('authGate');
+const authForm = document.getElementById('authForm');
+const authName = document.getElementById('authName');
+const authEmail = document.getElementById('authEmail');
+const authFeedback = document.getElementById('authFeedback');
+const heroCard = document.getElementById('heroCard');
+const signOutBtn = document.getElementById('signOutBtn');
+const profileSummary = document.getElementById('profileSummary');
+const authIntro = document.getElementById('authIntro');
 
-function loadState() {
+function loadLocalState() {
   try {
     const raw = localStorage.getItem(STORAGE_KEY);
     if (!raw) return { quizResults: {}, quickCheckResults: {}, locks: {} };
@@ -30,15 +46,19 @@ function loadState() {
   }
 }
 
-function saveState() {
+function saveLocalState() {
   localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
 }
 
-async function saveProgressToFile() {
+async function saveProgressToServer() {
+  if (!authState.token) return;
   try {
     await fetch('/api/progress', {
       method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
+      headers: {
+        'Content-Type': 'application/json',
+        Authorization: `Bearer ${authState.token}`,
+      },
       body: JSON.stringify({
         progress: {
           quizResults: state.quizResults,
@@ -48,24 +68,58 @@ async function saveProgressToFile() {
       }),
     });
   } catch (error) {
-    console.warn('Could not save progress file:', error);
+    console.warn('Could not save hosted progress:', error);
   }
 }
 
-async function loadProgressFromFile() {
-  try {
-    const response = await fetch('/api/progress', { cache: 'no-store' });
-    if (!response.ok) return false;
-    const data = await response.json();
-    if (!data.progress) return false;
-    state.quizResults = data.progress.quizResults || {};
-    state.quickCheckResults = data.progress.quickCheckResults || {};
-    state.locks = data.progress.locks || {};
-    saveState();
-    return true;
-  } catch (error) {
-    console.warn('Could not load progress file:', error);
+async function hydrateFromToken() {
+  if (!authState.token) return false;
+  const response = await fetch('/api/auth/me', {
+    headers: { Authorization: `Bearer ${authState.token}` },
+    cache: 'no-store',
+  });
+  if (!response.ok) {
+    authState.token = '';
+    authState.user = null;
+    localStorage.removeItem(TOKEN_KEY);
     return false;
+  }
+  const data = await response.json();
+  authState.user = data.user;
+  state.quizResults = data.progress?.quizResults || {};
+  state.quickCheckResults = data.progress?.quickCheckResults || {};
+  state.locks = data.progress?.locks || {};
+  saveLocalState();
+  return true;
+}
+
+async function createOrResumeUser(name, email) {
+  const response = await fetch('/api/auth/session', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ name, email }),
+  });
+  if (!response.ok) {
+    const data = await response.json().catch(() => ({}));
+    throw new Error(data.error || 'Could not create or resume user');
+  }
+  const data = await response.json();
+  authState.token = data.token;
+  authState.user = data.user;
+  localStorage.setItem(TOKEN_KEY, data.token);
+
+  const localHasProgress =
+    Object.keys(state.quizResults).length ||
+    Object.keys(state.quickCheckResults).length ||
+    Object.keys(state.locks).length;
+
+  if (data.created && localHasProgress) {
+    await saveProgressToServer();
+  } else {
+    state.quizResults = data.progress?.quizResults || {};
+    state.quickCheckResults = data.progress?.quickCheckResults || {};
+    state.locks = data.progress?.locks || {};
+    saveLocalState();
   }
 }
 
@@ -143,7 +197,8 @@ function renderProgress(currentLesson) {
   progressLabel.textContent = `Lesson ${currentLesson.number} of ${LESSONS.length}`;
   progressPercent.textContent = `${pct}%`;
   progressFill.style.width = `${pct}%`;
-  progressMeta.textContent = `${completed} lesson${completed === 1 ? '' : 's'} completed or unlocked in this local app.`;
+  const learner = authState.user ? ` for ${authState.user.name}` : '';
+  progressMeta.textContent = `${completed} lesson${completed === 1 ? '' : 's'} completed or unlocked${learner}.`;
 }
 
 function renderHero(lesson) {
@@ -162,13 +217,11 @@ function renderLockBanner(lesson) {
     lockBanner.innerHTML = `<strong>Lesson locked.</strong><br />This lesson is locked until ${until.toLocaleString()} because the previous lesson quiz had 2 or more wrong answers.`;
     return;
   }
-
   if (!hasPerfectPreviousQuickCheck(lesson.number)) {
     lockBanner.className = 'card banner warn';
     lockBanner.innerHTML = '<strong>Lesson not unlocked yet.</strong><br />To move to this lesson, you must complete the previous lesson\'s bottom Quick check with all answers correct.';
     return;
   }
-
   lockBanner.classList.add('hidden');
   lockBanner.innerHTML = '';
 }
@@ -177,14 +230,11 @@ function renderQuiz(lesson) {
   const locked = isLessonLocked(lesson.number) || !hasPerfectPreviousQuickCheck(lesson.number);
   const questions = lesson.previousQuiz || [];
   const priorResult = state.quizResults[lesson.number];
-
   if (!questions.length) {
     quizCard.className = 'card hidden';
     return;
   }
-
   quizCard.className = 'card';
-
   const submitted = !!priorResult?.submitted;
   const body = questions.map((question, index) => {
     const feedback = priorResult?.answers?.[index] || {};
@@ -206,7 +256,6 @@ function renderQuiz(lesson) {
       </div>
     `;
   }).join('');
-
   let footer = '<div class="button-row">';
   if (!submitted && !locked) footer += '<button class="primary" id="submitPrevQuizBtn">Submit quiz</button>';
   footer += '</div>';
@@ -215,18 +264,9 @@ function renderQuiz(lesson) {
   } else if (locked) {
     footer += '<div class="feedback error">This lesson is temporarily locked.</div>';
   }
-
-  quizCard.innerHTML = `
-    <h3>Previous lesson quiz</h3>
-    <p class="muted">Answer the previous lesson quiz to unlock this lesson.</p>
-    ${body}
-    ${footer}
-  `;
-
+  quizCard.innerHTML = `<h3>Previous lesson quiz</h3><p class="muted">Answer the previous lesson quiz to unlock this lesson.</p>${body}${footer}`;
   const submitBtn = document.getElementById('submitPrevQuizBtn');
-  if (submitBtn) {
-    submitBtn.addEventListener('click', () => submitPrevQuiz(lesson));
-  }
+  if (submitBtn) submitBtn.addEventListener('click', () => submitPrevQuiz(lesson));
 }
 
 function submitPrevQuiz(lesson) {
@@ -234,7 +274,6 @@ function submitPrevQuiz(lesson) {
   const answers = [];
   let unanswered = 0;
   let wrongCount = 0;
-
   questions.forEach((question, index) => {
     const selected = document.querySelector(`input[name="prev-quiz-${index}"]:checked`);
     if (!selected) {
@@ -248,25 +287,16 @@ function submitPrevQuiz(lesson) {
     if (!isCorrect) wrongCount += 1;
     answers.push({ selectedId, correctId: correct?.id, isCorrect });
   });
-
   if (unanswered > 0) {
     alert('Answer all quiz questions before continuing.');
     return;
   }
-
-  state.quizResults[lesson.number] = {
-    submitted: true,
-    wrongCount,
-    answers,
-    submittedAt: Date.now(),
-  };
-
+  state.quizResults[lesson.number] = { submitted: true, wrongCount, answers, submittedAt: Date.now() };
   if (wrongCount >= 2 && lesson.number < LESSONS.length) {
     state.locks[lesson.number + 1] = Date.now() + 24 * 60 * 60 * 1000;
   }
-
-  saveState();
-  saveProgressToFile();
+  saveLocalState();
+  void saveProgressToServer();
   renderApp(lesson.number);
 }
 
@@ -304,7 +334,6 @@ function renderQuickCheck(lesson) {
       </div>
     `;
   }).join('');
-
   let footer = '';
   if (perfected) {
     footer = `<div class="feedback success"><strong>Perfect.</strong> All answers correct. The next lesson is now eligible to unlock.</div>`;
@@ -315,42 +344,22 @@ function renderQuickCheck(lesson) {
     }
     footer += '</div>';
   }
-
   return sectionCard('Quick check', `${questionsHtml}${footer}`);
 }
 
 function renderLessonBody(lesson) {
   const unlocked = lesson.number === 1 || !!state.quizResults[lesson.number]?.submitted;
   lessonBody.className = `lesson-body ${unlocked ? '' : 'lesson-locked'}`;
-
   const tinyLabEmbed = lesson.tinyLabPath
     ? `<iframe class="tinylab-frame" src="${tinylabSrc(lesson.tinyLabPath)}" title="TinyLab for lesson ${lesson.number}"></iframe>`
     : '<div class="notice warn">No TinyLab linked for this lesson yet.</div>';
-
   lessonBody.innerHTML = [
     sectionCard('Core idea', lesson.coreIdeaHtml),
     sectionCard('Why it matters', lesson.whyItMattersHtml),
     sectionCard('In practice', lesson.inPracticeHtml),
-    sectionCard('TinyLab', `
-      <div class="raccoon-callout">
-        <div class="raccoon-face">🦝</div>
-        <div><strong>Code the Raccoon</strong><p>Try the wrong version first. Seeing the system misbehave is part of the lesson.</p></div>
-      </div>
-      ${lesson.tinyLabHtml}
-      <div class="copy-area">${tinyLabEmbed}</div>
-    `),
-    sectionCard('Prompt your agent', `
-      <pre><code id="prompt-code">${escapeHtml(lesson.promptYourAgent)}</code></pre>
-      <div class="copy-row"><button class="success" data-copy="prompt-code">Copy prompt</button></div>
-    `),
-    sectionCard('Add to your instructions', `
-      <div class="raccoon-callout">
-        <div class="raccoon-face">🦝</div>
-        <div><strong>Code the Raccoon</strong><p>That belongs in your durable instructions. Future-you should not have to rediscover it.</p></div>
-      </div>
-      <pre><code id="instruction-code">${escapeHtml(lesson.addToInstructions)}</code></pre>
-      <div class="copy-row"><button class="success" data-copy="instruction-code">Copy instruction</button></div>
-    `),
+    sectionCard('TinyLab', `<div class="raccoon-callout"><div class="raccoon-face">🦝</div><div><strong>Code the Raccoon</strong><p>Try the wrong version first. Seeing the system misbehave is part of the lesson.</p></div></div>${lesson.tinyLabHtml}<div class="copy-area">${tinyLabEmbed}</div>`),
+    sectionCard('Prompt your agent', `<pre><code id="prompt-code">${escapeHtml(lesson.promptYourAgent)}</code></pre><div class="copy-row"><button class="success" data-copy="prompt-code">Copy prompt</button></div>`),
+    sectionCard('Add to your instructions', `<div class="raccoon-callout"><div class="raccoon-face">🦝</div><div><strong>Code the Raccoon</strong><p>That belongs in your durable instructions. Future-you should not have to rediscover it.</p></div></div><pre><code id="instruction-code">${escapeHtml(lesson.addToInstructions)}</code></pre><div class="copy-row"><button class="success" data-copy="instruction-code">Copy instruction</button></div>`),
     renderQuickCheck(lesson),
     sectionCard('Next connection', lesson.nextConnectionHtml),
     `<section class="section-card"><div class="nav-controls"><button ${lesson.number === 1 ? 'disabled' : ''} id="prevLessonBtn">← Previous</button><button ${(lesson.number === LESSONS.length || !hasPerfectPreviousQuickCheck(lesson.number + 1)) ? 'disabled' : ''} id="nextLessonBtn">Next →</button></div></section>`
@@ -365,12 +374,8 @@ function renderLessonBody(lesson) {
       setTimeout(() => { button.textContent = button.dataset.copy === 'prompt-code' ? 'Copy prompt' : 'Copy instruction'; }, 1200);
     });
   });
-
   const submitQuickCheckBtn = document.getElementById('submitQuickCheckBtn');
-  if (submitQuickCheckBtn) {
-    submitQuickCheckBtn.addEventListener('click', () => submitQuickCheck(lesson));
-  }
-
+  if (submitQuickCheckBtn) submitQuickCheckBtn.addEventListener('click', () => submitQuickCheck(lesson));
   const prevBtn = document.getElementById('prevLessonBtn');
   const nextBtn = document.getElementById('nextLessonBtn');
   if (prevBtn) prevBtn.addEventListener('click', () => goToLesson(lesson.number - 1));
@@ -382,7 +387,6 @@ function submitQuickCheck(lesson) {
   const answers = [];
   let unanswered = 0;
   let wrongCount = 0;
-
   questions.forEach((question, index) => {
     const selected = document.querySelector(`input[name="quick-${lesson.number}-${index}"]:checked`);
     if (!selected) {
@@ -396,29 +400,19 @@ function submitQuickCheck(lesson) {
     if (!isCorrect) wrongCount += 1;
     answers.push({ selectedId, correctId: correct?.id, isCorrect });
   });
-
   const feedbackEl = document.getElementById('quickCheckFeedback');
   if (unanswered > 0) {
     if (feedbackEl) feedbackEl.innerHTML = '<div class="feedback error">Answer all quick check questions before checking answers.</div>';
     return;
   }
-
-  state.quickCheckResults[lesson.number] = {
-    submitted: true,
-    wrongCount,
-    answers,
-    submittedAt: Date.now(),
-  };
-  saveState();
-  saveProgressToFile();
+  state.quickCheckResults[lesson.number] = { submitted: true, wrongCount, answers, submittedAt: Date.now() };
+  saveLocalState();
+  void saveProgressToServer();
   renderApp(lesson.number);
 }
 
 function escapeHtml(text) {
-  return String(text)
-    .replace(/&/g, '&amp;')
-    .replace(/</g, '&lt;')
-    .replace(/>/g, '&gt;');
+  return String(text).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
 }
 
 function goToLesson(number) {
@@ -428,9 +422,32 @@ function goToLesson(number) {
   window.scrollTo({ top: 0, behavior: 'smooth' });
 }
 
+function renderAuthState() {
+  const authed = !!authState.user;
+  authGate.classList.toggle('hidden', authed);
+  heroCard.classList.toggle('hidden', !authed);
+  quizCard.classList.toggle('hidden', !authed);
+  lessonBody.classList.toggle('hidden', !authed);
+  lessonNav.classList.toggle('hidden', !authed);
+  signOutBtn.classList.toggle('hidden', !authed);
+  profileSummary.classList.toggle('hidden', !authed);
+  authIntro.classList.toggle('hidden', authed);
+
+  if (authed) {
+    profileSummary.innerHTML = `<strong>${authState.user.name}</strong><br>${authState.user.email}`;
+  } else {
+    profileSummary.innerHTML = '';
+  }
+}
+
 function renderApp(number = getCurrentLessonNumber()) {
+  if (!authState.user) {
+    renderAuthState();
+    return;
+  }
   const lesson = LESSONS.find((item) => item.number === number) || LESSONS[0];
   if (!lesson) return;
+  renderAuthState();
   renderNav(lesson.number);
   renderProgress(lesson);
   renderHero(lesson);
@@ -439,8 +456,34 @@ function renderApp(number = getCurrentLessonNumber()) {
   renderLessonBody(lesson);
 }
 
+async function handleAuthSubmit(event) {
+  event.preventDefault();
+  authFeedback.textContent = 'Saving your learner profile…';
+  try {
+    await createOrResumeUser(authName.value, authEmail.value);
+    authFeedback.textContent = '';
+    renderApp();
+  } catch (error) {
+    authFeedback.textContent = error.message || 'Could not create your learner profile.';
+  }
+}
+
+function signOut() {
+  authState = { token: '', user: null, ready: true };
+  localStorage.removeItem(TOKEN_KEY);
+  renderAuthState();
+  authFeedback.textContent = '';
+}
+
 async function initializeApp() {
-  await loadProgressFromFile();
+  authForm.addEventListener('submit', handleAuthSubmit);
+  signOutBtn.addEventListener('click', signOut);
+
+  if (authState.token) {
+    await hydrateFromToken();
+  }
+
+  authState.ready = true;
   renderApp();
 }
 
