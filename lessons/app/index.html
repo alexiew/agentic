@@ -21,15 +21,15 @@
             <span id="progressPercent">5%</span>
           </div>
           <div class="progress-bar"><div id="progressFill" class="progress-fill"></div></div>
-          <p id="progressMeta" class="small muted">Create your learner profile to save progress online.</p>
+          <p id="progressMeta" class="small muted">Choose a local learner profile to save progress in this browser, or continue as guest.</p>
         </div>
 
         <section class="card profile-card">
           <div class="progress-row">
-            <h3>Learner profile</h3>
-            <button id="signOutBtn" class="small-button hidden">Sign out</button>
+            <h3>Local learner</h3>
+            <button id="signOutBtn" class="small-button hidden" type="button">Switch learner</button>
           </div>
-          <p id="authIntro" class="small muted">First visit: enter your name and email. We’ll create your learner token and resume progress next time.</p>
+          <p id="authIntro" class="small muted">No password. No backend. Just a local profile if you want progress saved in this browser.</p>
           <div id="profileSummary" class="small muted hidden"></div>
         </section>
 
@@ -37,26 +37,6 @@
       </aside>
 
       <main class="main">
-        <section id="authGate" class="card auth-gate">
-          <div class="chip">Phase 1 hosted progress</div>
-          <h2>Start or resume your progress</h2>
-          <p class="muted">Enter your name and email. If we already know that combination, you’ll continue where you left off. Otherwise we’ll create your learner record and token.</p>
-          <form id="authForm" class="auth-form">
-            <label>
-              <span>Name</span>
-              <input id="authName" name="name" type="text" autocomplete="name" placeholder="Alex Alexiew" required />
-            </label>
-            <label>
-              <span>Email</span>
-              <input id="authEmail" name="email" type="email" autocomplete="email" placeholder="alex@example.com" required />
-            </label>
-            <div class="button-row">
-              <button id="authSubmit" class="primary" type="submit">Continue</button>
-            </div>
-            <div id="authFeedback" class="small muted"></div>
-          </form>
-        </section>
-
         <header class="hero card hidden" id="heroCard">
           <div class="hero-top">
             <span id="lessonChip" class="chip">Lesson 1</span>
@@ -76,6 +56,43 @@
         <section id="quizCard" class="card hidden"></section>
         <section id="lessonBody" class="lesson-body hidden"></section>
       </main>
+    </div>
+
+    <div id="loginOverlay" class="login-overlay hidden" aria-hidden="true">
+      <section class="login-panel card" aria-labelledby="loginTitle">
+        <div class="hero-top">
+          <span class="chip">Soft login</span>
+          <span class="chip chip-muted">Local only</span>
+        </div>
+        <h2 id="loginTitle">Pick up where you left off</h2>
+        <p class="muted">Enter your name and email to save lesson progress in this browser. Use the same details later and the same local token will restore your progress. Or keep browsing as a guest with nothing saved.</p>
+
+        <div class="raccoon-callout overlay-raccoon">
+          <div class="raccoon-face">🦝</div>
+          <div>
+            <strong>Code the Raccoon</strong>
+            <p>Soft login only. No password. No server round-trip. Your lesson progress lives right here in local storage.</p>
+          </div>
+        </div>
+
+        <form id="authForm" class="auth-form">
+          <label>
+            <span>Name</span>
+            <input id="authName" name="name" type="text" autocomplete="name" placeholder="Alex Alexiew" required />
+          </label>
+          <label>
+            <span>Email</span>
+            <input id="authEmail" name="email" type="email" autocomplete="email" placeholder="alex@example.com" required />
+          </label>
+          <div class="button-row auth-actions">
+            <button id="authSubmit" class="primary" type="submit">Save locally &amp; continue</button>
+            <button id="guestContinueBtn" type="button">Continue without saving</button>
+          </div>
+          <div id="authFeedback" class="small muted"></div>
+        </form>
+
+        <p class="small muted overlay-note">Using the same name + email on this browser reuses the same local token. New details create a fresh progress record.</p>
+      </section>
     </div>
 
     <script src="./lessons-data.js"></script>
